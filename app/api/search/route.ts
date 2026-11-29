@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { searchUnifiedVideos } from '../../../lib/keywordFeed';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -14,7 +13,7 @@ export async function GET(request: Request) {
   const videos = await searchUnifiedVideos(q, page, perPage, order);
   return NextResponse.json(videos, {
     headers: {
-      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
     },
   });
 }

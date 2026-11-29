@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import WatchClient, { type WatchVideo } from './WatchClient';
 import manualVideos from '../../../data/manual-videos.json';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 type ManualVideoEntry = {
   id: string;
@@ -40,7 +39,7 @@ async function getVideoById(rawId: string): Promise<WatchVideo | null> {
       const res = await fetch(
         `https://www.eporner.com/api/v2/video/id/?id=${encodeURIComponent(id)}&thumbsize=big&format=json`,
         {
-          cache: 'no-store',
+          next: { revalidate: 120 },
           signal: AbortSignal.timeout(4500),
           headers: {
             Accept: 'application/json, text/plain, */*',

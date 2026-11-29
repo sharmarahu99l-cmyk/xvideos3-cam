@@ -3,8 +3,7 @@ import HomeClient from './HomeClient';
 import { StoredVideo } from './lib/userPrefs';
 import { getHourlyKeywordFeed, searchUnifiedVideos } from '../lib/keywordFeed';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 async function getInitialVideos(query: string, page: number): Promise<StoredVideo[]> {
   const searchTerm = query.trim();

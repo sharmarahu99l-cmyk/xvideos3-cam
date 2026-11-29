@@ -5,8 +5,7 @@ import JuicyBanner from '../JuicyBanner';
 import { searchUnifiedVideos } from '../../lib/keywordFeed';
 import { SEO_DESI_HUB_LINKS, toCategorySlug } from '../lib/seoData';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 export async function generateMetadata({
   searchParams,
