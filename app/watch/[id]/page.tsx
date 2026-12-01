@@ -1,3 +1,4 @@
+import { getSimilarIndianVideos } from '../../../lib/smartFeed';
 import type { Metadata } from 'next';
 import WatchClient, { type WatchVideo } from './WatchClient';
 import manualVideos from '../../../data/manual-videos.json';

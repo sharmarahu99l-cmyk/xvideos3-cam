@@ -3,6 +3,7 @@ import Link from 'next/link';
 import VideoCard from './VideoCard';
 import JuicyBanner from './JuicyBanner';
 import { searchUnifiedVideos } from '../lib/keywordFeed';
+import { searchSmartIndianVideos, type FeedVideo } from '../lib/smartFeed';
 import {
   HOMEPAGE_CATEGORIES,
   NARROW_SEARCH_TERMS,
@@ -37,23 +38,47 @@ export default async function HomePage({
   const activeQuery = (params?.q || '').trim();
   const page = Math.max(1, Number(params?.page) || 1);
 
+  // Fetch 8 candidate videos per category so every single category card gets a 100% unique thumbnail
   const [todaysVideos, ...categorySamples] = await Promise.all([
-    searchUnifiedVideos(activeQuery || 'indian desi', page, 30, ''),
+    searchSmartIndianVideos(activeQuery || 'indian desi', page, 30),
     ...HOMEPAGE_CATEGORIES.map((cat) =>
       searchUnifiedVideos(
         cat === '18+' ? 'indian 18' : cat.replace(/\s*18\+/g, ''),
         1,
-        1,
+        8,
         ''
       )
     ),
   ]);
 
-  const categoryCards = HOMEPAGE_CATEGORIES.map((name, idx) => ({
-    name,
-    slug: toCategorySlug(name),
-    thumb: categorySamples[idx]?.[0]?.default_thumb?.src || '',
-  }));
+  const usedThumbUrls = new Set<string>();
+  const usedThumbVideoIds = new Set<string>();
+
+  const categoryCards = HOMEPAGE_CATEGORIES.map((name, idx) => {
+    const candidates = (categorySamples[idx] || []) as FeedVideo[];
+    let chosenThumb = '';
+
+    for (const vid of candidates) {
+      const candidateSrc =
+        vid?.default_thumb?.src || vid?.thumbs?.[0]?.src || '';
+      if (
+        candidateSrc &&
+        !usedThumbUrls.has(candidateSrc) &&
+        !usedThumbVideoIds.has(vid.id)
+      ) {
+        chosenThumb = candidateSrc;
+        usedThumbUrls.add(candidateSrc);
+        usedThumbVideoIds.add(vid.id);
+        break;
+      }
+    }
+
+    return {
+      name,
+      slug: toCategorySlug(name),
+      thumb: chosenThumb,
+    };
+  });
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
@@ -102,6 +127,7 @@ export default async function HomePage({
       <main className="max-w-7xl mx-auto px-4 py-6">
         <JuicyBanner />
 
+        {/* 1. Top Visual Category Grid (Strictly Unique Thumbnail Per Category) */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-6">
             <div className="flex items-center justify-between mb-3">
@@ -139,6 +165,7 @@ export default async function HomePage({
           </section>
         )}
 
+        {/* 2. Today's Selection / Smart Search Feed */}
         <section aria-label="Today's Selection" className="mt-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
@@ -180,6 +207,7 @@ export default async function HomePage({
           </div>
         </section>
 
+        {/* 3. Related Categories */}
         <section aria-label="Related Categories" className="mt-10 bg-[#111] border border-gray-800 rounded-2xl p-5">
           <h2 className="text-base sm:text-lg font-black text-[#FF9900] mb-3">
             Related Categories
@@ -197,6 +225,7 @@ export default async function HomePage({
           </div>
         </section>
 
+        {/* 4. Narrow Your Search */}
         <section aria-label="Narrow Your Search" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-5">
           <h2 className="text-base sm:text-lg font-black text-[#FF9900] mb-3">
             Narrow Your Search
