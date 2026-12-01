@@ -3,6 +3,12 @@ import AgeGate from './AgeGate';
 import './globals.css';
 
 export const metadata: Metadata = {
+  applicationName: 'HubTube',
+  openGraph: {
+    siteName: 'HubTube',
+    type: 'website',
+    url: 'https://indiansexvideo.tv/',
+  },
   metadataBase: new URL('https://indiansexvideo.tv'),
   title: 'Desi Videos, Viral Desi MMS, Hindi Audio Bhabhi & Free HD Porn | HubTube IndianSexVideo',
   description:
@@ -37,6 +43,23 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'HubTube',
+              alternateName: ['IndianSexVideo.tv', 'HubTube IndianSexVideo'],
+              url: 'https://indiansexvideo.tv/',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://indiansexvideo.tv/?q={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
+            }),
+          }}
+        />
         <AgeGate />
         {children}
       </body>
