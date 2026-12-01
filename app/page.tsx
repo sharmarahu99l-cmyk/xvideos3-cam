@@ -5,7 +5,7 @@ import JuicyBanner from './JuicyBanner';
 import { searchUnifiedVideos } from '../lib/keywordFeed';
 import { searchSmartIndianVideos, type FeedVideo } from '../lib/smartFeed';
 import {
-  HOMEPAGE_CATEGORIES,
+  ALL_CATEGORIES,
   NARROW_SEARCH_TERMS,
   toCategorySlug,
 } from './lib/seoData';
@@ -41,7 +41,7 @@ export default async function HomePage({
   // Fetch 8 candidate videos per category so every single category card gets a 100% unique thumbnail
   const [todaysVideos, ...categorySamples] = await Promise.all([
     searchSmartIndianVideos(activeQuery || 'indian desi', page, 30),
-    ...HOMEPAGE_CATEGORIES.map((cat) =>
+    ...ALL_CATEGORIES.map((cat) =>
       searchUnifiedVideos(
         cat === '18+' ? 'indian 18' : cat.replace(/\s*18\+/g, ''),
         1,
@@ -54,7 +54,7 @@ export default async function HomePage({
   const usedThumbUrls = new Set<string>();
   const usedThumbVideoIds = new Set<string>();
 
-  const categoryCards = HOMEPAGE_CATEGORIES.map((name, idx) => {
+  const categoryCards = ALL_CATEGORIES.map((name, idx) => {
     const candidates = (categorySamples[idx] || []) as FeedVideo[];
     let chosenThumb = '';
 
@@ -213,7 +213,7 @@ export default async function HomePage({
             Related Categories
           </h2>
           <div className="flex flex-wrap gap-2">
-            {HOMEPAGE_CATEGORIES.map((cat) => (
+            {ALL_CATEGORIES.map((cat) => (
               <Link
                 key={cat}
                 href={`/category/${toCategorySlug(cat)}`}
