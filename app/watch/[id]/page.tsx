@@ -1,76 +1,82 @@
-import { getSimilarIndianVideos } from '../../../lib/smartFeed';
 import type { Metadata } from 'next';
-import WatchClient, { type WatchVideo } from './WatchClient';
-import manualVideos from '../../../data/manual-videos.json';
+import Link from 'next/link';
+import VideoCard from '../../VideoCard';
+import JuicyBanner from '../../JuicyBanner';
+import { getSimilarIndianVideos, type FeedVideo } from '../../../lib/smartFeed';
 
-export const revalidate = 120;
+export const revalidate = 3600;
 
-type ManualVideoEntry = {
+interface EpornerVideo {
   id: string;
-  title: string;
-  thumb: string;
-  embed: string;
-  duration?: string;
-  views?: string;
+  title?: string;
+  description?: string;
   keywords?: string;
-};
-
-async function getVideoById(rawId: string): Promise<WatchVideo | null> {
-  const id = decodeURIComponent(rawId || '').trim();
-  if (!id) return null;
-
-  const pinned = (Array.isArray(manualVideos) ? manualVideos : []) as ManualVideoEntry[];
-  const manualHit = pinned.find((m) => m && m.id === id);
-  if (manualHit) {
-    return {
-      id: manualHit.id,
-      title: manualHit.title,
-      default_thumb: { src: manualHit.thumb },
-      length_min: manualHit.duration || '06:30',
-      length_sec: 390,
-      views: manualHit.views || '25.4K',
-      keywords: manualHit.keywords || 'desi mms, viral desi',
-      embed: manualHit.embed,
-      added: '2026-01-01 00:00:00',
-    } as WatchVideo;
-  }
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(
-        `https://www.eporner.com/api/v2/video/id/?id=${encodeURIComponent(id)}&thumbsize=big&format=json`,
-        {
-          next: { revalidate: 120 },
-          signal: AbortSignal.timeout(4500),
-          headers: {
-            Accept: 'application/json, text/plain, */*',
-          },
-        }
-      );
-      if (res.status === 503 && attempt === 0) {
-        await new Promise((r) => setTimeout(r, 350));
-        continue;
-      }
-      if (res.ok) {
-        const data: WatchVideo = await res.json();
-        if (data?.id && data?.title && data.title.trim().length > 2) {
-          return data;
-        }
-      }
-    } catch {
-      if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
-    }
-  }
-
-  return null;
+  views?: number;
+  rate?: string;
+  url?: string;
+  added?: string;
+  length_sec?: number;
+  length_min?: string;
+  embed?: string;
+  default_thumb?: { src?: string };
+  thumbs?: Array<{ src?: string }>;
 }
 
-function toIsoDuration(lengthSec?: number | string): string {
-  const total = Math.max(1, Number(lengthSec) || 60);
-  const hrs = Math.floor(total / 3600);
-  const mins = Math.floor((total % 3600) / 60);
-  const secs = Math.floor(total % 60);
-  return `PT${hrs > 0 ? `${hrs}H` : ''}${mins}M${secs}S`;
+async function fetchEpornerVideo(id: string): Promise<EpornerVideo | null> {
+  try {
+    const res = await fetch(
+      `https://www.eporner.com/api/v2/video/id/?id=${encodeURIComponent(id)}&thumbsize=big&format=json`,
+      { next: { revalidate: 3600 } }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as EpornerVideo;
+    if (!data || !data.id) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function buildWatchSeo(video: EpornerVideo | null, id: string) {
+  const cleanTitle = (video?.title || `Indian Video ${id}`).trim();
+  const pageTitle = `${cleanTitle} - HubTube`;
+
+  const rawDetails = (video?.description || video?.keywords || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const detailSnippet = rawDetails ? ` ${rawDetails.slice(0, 160)}` : '';
+
+  const metaDescription =
+    `${cleanTitle} Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn.${detailSnippet}`.trim();
+
+  const thumbUrl =
+    video?.default_thumb?.src || video?.thumbs?.[0]?.src || '';
+
+  return {
+    cleanTitle,
+    pageTitle,
+    metaDescription,
+    thumbUrl,
+  };
+}
+
+function toIsoDuration(totalSeconds?: number): string | undefined {
+  if (!totalSeconds || totalSeconds <= 0) return undefined;
+  const hrs = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = Math.floor(totalSeconds % 60);
+  return `PT${hrs > 0 ? `${hrs}H` : ''}${mins > 0 ? `${mins}M` : ''}${secs}S`;
+}
+
+function toIsoUploadDate(added?: string): string {
+  if (added) {
+    const normalized = added.includes('T') ? added : added.replace(' ', 'T') + 'Z';
+    const parsed = new Date(normalized);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString();
+    }
+  }
+  return new Date().toISOString();
 }
 
 export async function generateMetadata({
@@ -79,58 +85,215 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const video = await getVideoById(id);
-  const title = video?.title
-    ? `${video.title} | HubTube - IndianSexVideo HD`
-    : 'Watch Free HD Video | HubTube - IndianSexVideo';
+  const video = await fetchEpornerVideo(id);
+  const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
+  const canonicalUrl = `https://indiansexvideo.tv/watch/${encodeURIComponent(id)}`;
+
   return {
-    title,
-    description: `Stream ${video?.title || 'HD Desi and viral videos'} free on HubTube (indiansexvideo.tv).`,
-    alternates: { canonical: `/watch/${encodeURIComponent(id)}` },
+    title: {
+      absolute: pageTitle,
+    },
+    description: metaDescription,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: pageTitle,
+      description: metaDescription,
+      url: canonicalUrl,
+      siteName: 'HubTube',
+      type: 'video.other',
+      images: thumbUrl ? [{ url: thumbUrl, alt: cleanTitle }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: pageTitle,
+      description: metaDescription,
+      images: thumbUrl ? [thumbUrl] : undefined,
+    },
   };
 }
 
 export default async function WatchPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { id } = await params;
-  const initialVideo = await getVideoById(id);
+  const sp = await searchParams;
+  const relatedPage = Math.max(1, Number(sp?.page) || 1);
 
-  const jsonLd = initialVideo
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'VideoObject',
-        name: initialVideo.title,
-        description: `Watch ${initialVideo.title} in free HD on HubTube (indiansexvideo.tv).`,
-        thumbnailUrl: initialVideo.default_thumb?.src
-          ? [initialVideo.default_thumb.src]
-          : undefined,
-        uploadDate: initialVideo.added
-          ? new Date(initialVideo.added).toISOString()
-          : '2026-01-01T00:00:00Z',
-        duration: toIsoDuration(initialVideo.length_sec),
-        embedUrl: `https://www.eporner.com/embed/${encodeURIComponent(id)}/`,
-        contentUrl: `https://indiansexvideo.tv/watch/${encodeURIComponent(id)}`,
-        interactionStatistic: {
-          '@type': 'InteractionCounter',
-          interactionType: { '@type': 'WatchAction' },
-          userInteractionCount:
-            Number(String(initialVideo.views ?? 1000).replace(/[^0-9]/g, '')) || 1000,
-        },
-      }
-    : null;
+  const video = await fetchEpornerVideo(id);
+  const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
+
+  const similarVideos: FeedVideo[] = await getSimilarIndianVideos(
+    cleanTitle,
+    video?.keywords || '',
+    id,
+    relatedPage,
+    25
+  );
+
+  const embedUrl =
+    video?.embed || `https://www.eporner.com/embed/${encodeURIComponent(id)}/`;
+
+  const keywordList = (video?.keywords || '')
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean)
+    .slice(0, 15);
+
+  const videoJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: pageTitle,
+    description: metaDescription,
+    thumbnailUrl: thumbUrl ? [thumbUrl] : undefined,
+    uploadDate: toIsoUploadDate(video?.added),
+    duration: toIsoDuration(video?.length_sec),
+    embedUrl,
+    contentUrl: `https://indiansexvideo.tv/watch/${encodeURIComponent(id)}`,
+  };
 
   return (
-    <>
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
-      <WatchClient id={id} initialVideo={initialVideo} />
-    </>
+    <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(videoJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+
+      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
+            <span className="text-[#FF9900]">H</span>
+            <span className="text-white">UB</span>
+            <span className="text-[#FF9900]">T</span>
+            <span className="text-white">UBE</span>
+          </Link>
+
+          <form action="/" method="GET" className="flex-1 max-w-xl flex items-center gap-2">
+            <input
+              type="text"
+              name="q"
+              placeholder="Search Indian, Desi MMS, Bhabhi, Telugu..."
+              className="w-full bg-[#1a1a1a] text-white text-sm px-4 py-2 rounded-full border border-gray-700 focus:border-[#FF9900] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 transition"
+            >
+              Search
+            </button>
+          </form>
+
+          <nav className="flex items-center gap-2">
+            <Link
+              href="/categories"
+              className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
+            >
+              Categories
+            </Link>
+            <Link
+              href="/reels"
+              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
+            >
+              ▶ REELS
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        <JuicyBanner />
+
+        <section className="mt-5">
+          <div className="w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
+            <iframe
+              src={embedUrl}
+              title={pageTitle}
+              className="w-full h-full"
+              frameBorder="0"
+              allowFullScreen
+              allow="autoplay; fullscreen; encrypted-media"
+            />
+          </div>
+
+          <div className="mt-4 bg-[#111] border border-gray-800 rounded-2xl p-4 sm:p-5">
+            <h1 className="text-lg sm:text-2xl font-black text-white leading-snug">
+              {cleanTitle}
+            </h1>
+
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-gray-400">
+              {video?.length_min && <span>⏱ {video.length_min}</span>}
+              {typeof video?.views === 'number' && (
+                <span>👁 {video.views.toLocaleString()} views</span>
+              )}
+              {video?.rate && <span>👍 {video.rate}</span>}
+            </div>
+
+            {video?.description && (
+              <p className="mt-3 text-sm text-gray-300 leading-relaxed">
+                {video.description}
+              </p>
+            )}
+
+            {keywordList.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {keywordList.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/?q=${encodeURIComponent(tag)}`}
+                    className="text-xs bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1 rounded-full border border-gray-800 transition"
+                  >
+                    #{tag}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section aria-label="Similar Videos" className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
+              Similar Videos
+            </h2>
+            <span className="text-xs text-gray-400">Page {relatedPage}</span>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+            {similarVideos.map((item) => (
+              <Link key={item.id} href={`/watch/${item.id}`} className="block">
+                <VideoCard video={item as never} />
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-center items-center gap-3">
+            {relatedPage > 1 && (
+              <Link
+                href={`/watch/${encodeURIComponent(id)}?page=${relatedPage - 1}`}
+                className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+              >
+                ← Prev
+              </Link>
+            )}
+            <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
+              Page {relatedPage}
+            </span>
+            <Link
+              href={`/watch/${encodeURIComponent(id)}?page=${relatedPage + 1}`}
+              className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+            >
+              Next →
+            </Link>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }
