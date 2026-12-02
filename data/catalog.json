@@ -1,0 +1,55 @@
+{
+  "featured": [
+    { "name": "Trending", "slug": "trending", "query": "trending" },
+    { "name": "Popular", "slug": "popular", "query": "popular" },
+    { "name": "Featured", "slug": "featured", "query": "featured" }
+  ],
+  "groups": [
+    {
+      "title": "Production",
+      "items": [
+        { "name": "3D", "slug": "3d", "query": "3d" },
+        { "name": "Behind the Scenes", "slug": "behind-the-scenes", "query": "behind the scenes" },
+        { "name": "Close-up", "slug": "close-up", "query": "close up" },
+        { "name": "Compilation", "slug": "compilation", "query": "compilation" },
+        { "name": "POV", "slug": "pov", "query": "pov" },
+        { "name": "Retro", "slug": "retro", "query": "retro" },
+        { "name": "Vintage", "slug": "vintage", "query": "vintage" }
+      ]
+    },
+    {
+      "title": "Scenario",
+      "items": [
+        { "name": "ASMR", "slug": "asmr", "query": "asmr" },
+        { "name": "Audition", "slug": "audition", "query": "audition" },
+        { "name": "Cosplay", "slug": "cosplay", "query": "cosplay" },
+        { "name": "Fantasy", "slug": "fantasy", "query": "fantasy" },
+        { "name": "Gamer", "slug": "gamer", "query": "gamer" },
+        { "name": "Horror", "slug": "horror", "query": "horror" },
+        { "name": "Parody", "slug": "parody", "query": "parody" },
+        { "name": "Role Play", "slug": "role-play", "query": "role play" }
+      ]
+    },
+    {
+      "title": "Location",
+      "items": [
+        { "name": "Beach", "slug": "beach", "query": "beach" },
+        { "name": "Bus", "slug": "bus", "query": "bus" },
+        { "name": "Car", "slug": "car", "query": "car" },
+        { "name": "College", "slug": "college", "query": "college" },
+        { "name": "Fitness", "slug": "fitness", "query": "fitness" },
+        { "name": "Gym", "slug": "gym", "query": "gym" },
+        { "name": "Hospital", "slug": "hospital", "query": "hospital" },
+        { "name": "Hotel", "slug": "hotel", "query": "hotel" },
+        { "name": "Kitchen", "slug": "kitchen", "query": "kitchen" },
+        { "name": "Office", "slug": "office", "query": "office" },
+        { "name": "Outdoor", "slug": "outdoor", "query": "outdoor" },
+        { "name": "Pool", "slug": "pool", "query": "pool" },
+        { "name": "Sauna", "slug": "sauna", "query": "sauna" },
+        { "name": "Taxi", "slug": "taxi", "query": "taxi" },
+        { "name": "Train", "slug": "train", "query": "train" },
+        { "name": "Underwater", "slug": "underwater", "query": "underwater" }
+      ]
+    }
+  ]
+}
