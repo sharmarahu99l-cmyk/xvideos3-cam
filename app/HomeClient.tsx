@@ -1,4 +1,5 @@
 'use client';
+import CategoryDirectory from './components/CategoryDirectory';
 import ExoNativeAd from './ExoNativeAd';
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';

@@ -3,9 +3,10 @@ import catalog from '../data/catalog.json';
 export interface CategoryEntry {
   name: string;
   slug: string;
-  query: string;
+  query?: string;
   group?: string;
   thumb?: string;
+  image?: string;
 }
 
 interface ApiThumb {
@@ -43,25 +44,27 @@ export function getAllCatalogCategories(): CategoryEntry[] {
   return all;
 }
 
-export function isFullWidescreenThumb(t?: ApiThumb | null): boolean {
+export function isStrictHdWidescreen(t?: ApiThumb | null): boolean {
   if (!t || typeof t.src !== 'string' || !t.src) return false;
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.height <= 0) {
     return false;
   }
-  // Reject vertical/mobile thumbnails (e.g. 204x360, 270x360); require true 16:9 HD (e.g. 640x360)
-  return t.width >= 480 && t.width / t.height >= 1.5;
+  // Strictly reject small/vertical mobile thumbnails (204x360, 270x360, etc.)
+  // Require full 16:9 HD landscape frames (640x360)
+  return t.width >= 600 && t.width / t.height >= 1.6;
 }
 
-function pickHdLandscapeThumb(video: ApiVideo): string | null {
+function pickStrictHdThumb(video: ApiVideo): string | null {
   const frames: ApiThumb[] = [
     ...(Array.isArray(video.thumbs) ? video.thumbs : []),
     ...(video.default_thumb ? [video.default_thumb] : []),
   ];
 
-  const widescreen = frames.filter(isFullWidescreenThumb);
+  // Require the video itself to have true 16:9 HD frames (no vertical/portrait videos)
+  const widescreen = frames.filter(isStrictHdWidescreen);
   if (widescreen.length === 0) return null;
 
-  // Pick a bright mid-clip frame rather than frame 1
+  // Pick a bright mid-video frame (45% through) instead of dark frame 1
   const mid = Math.min(widescreen.length - 1, Math.floor(widescreen.length * 0.45));
   return widescreen[mid].src || widescreen[0].src || null;
 }
@@ -81,21 +84,20 @@ async function fetchBestDailyCandidates(query: string, page = 1): Promise<ApiVid
 }
 
 export async function attachDailyHdThumbs<T extends CategoryEntry>(
-  categories: T[]
-): Promise<Array<T & { thumb: string }>> {
-  const usedIds = new Set<string>();
-  const usedUrls = new Set<string>();
-
+  categories: T[],
+  sharedUsedIds = new Set<string>(),
+  sharedUsedUrls = new Set<string>()
+): Promise<Array<T & { thumb: string; image: string }>> {
   const fetched: Array<{ cat: T; videos: ApiVideo[] }> = [];
+
   for (let i = 0; i < categories.length; i += 12) {
     const slice = categories.slice(i, i + 12);
     const batch = await Promise.all(
       slice.map(async (cat) => {
-        const term = cat.query || cat.name;
+        const term = (cat.query || cat.name).trim();
         const page1 = await fetchBestDailyCandidates(term, 1);
-        const hasLandscape = page1.some((v) => pickHdLandscapeThumb(v) !== null);
-        // If page 1 only had mobile vertical clips, fetch page 2 to find a 16:9 HD video
-        const videos = hasLandscape
+        const hasHd = page1.some((v) => pickStrictHdThumb(v) !== null);
+        const videos = hasHd
           ? page1
           : [...page1, ...(await fetchBestDailyCandidates(term, 2))];
         return { cat, videos };
@@ -105,27 +107,35 @@ export async function attachDailyHdThumbs<T extends CategoryEntry>(
   }
 
   return fetched.map(({ cat, videos }) => {
-    let thumb = '';
+    let chosen = '';
     for (const v of videos) {
-      if (!v?.id || usedIds.has(v.id)) continue;
-      const candidate = pickHdLandscapeThumb(v);
-      if (candidate && !usedUrls.has(candidate)) {
-        usedIds.add(v.id);
-        usedUrls.add(candidate);
-        thumb = candidate;
+      if (!v?.id || sharedUsedIds.has(v.id)) continue;
+      const candidate = pickStrictHdThumb(v);
+      if (candidate && !sharedUsedUrls.has(candidate)) {
+        sharedUsedIds.add(v.id);
+        sharedUsedUrls.add(candidate);
+        chosen = candidate;
         break;
       }
     }
-    return { ...cat, thumb: thumb || cat.thumb || '' };
+    const finalThumb = chosen || cat.thumb || cat.image || '';
+    return {
+      ...cat,
+      thumb: finalThumb,
+      image: finalThumb,
+    };
   });
 }
 
 export async function buildHomepageCatalog() {
-  const preExisting = await attachDailyHdThumbs(catalog.featured);
+  const usedIds = new Set<string>();
+  const usedUrls = new Set<string>();
+
+  const preExisting = await attachDailyHdThumbs(catalog.featured, usedIds, usedUrls);
   const groupedSections = await Promise.all(
     catalog.groups.map(async (g) => ({
       title: g.title,
-      items: await attachDailyHdThumbs(g.items),
+      items: await attachDailyHdThumbs(g.items, usedIds, usedUrls),
     }))
   );
   return { preExisting, groupedSections };

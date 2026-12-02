@@ -1,5 +1,5 @@
 import CategoryDirectory from './components/CategoryDirectory';
-import { buildHomepageCatalog } from '../lib/categoryThumbs';
+import { buildHomepageCatalog, attachDailyHdThumbs } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
