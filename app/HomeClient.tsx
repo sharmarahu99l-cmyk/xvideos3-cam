@@ -1,3 +1,4 @@
+import ExoNativeAd from './ExoNativeAd';
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
@@ -990,6 +991,7 @@ export default function HomeClient({
           </div>
         </footer>
       </div>
+            <ExoNativeAd />
     </div>
   );
 }

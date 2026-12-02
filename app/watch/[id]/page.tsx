@@ -3,6 +3,7 @@ import Link from 'next/link';
 import VideoCard from '../../VideoCard';
 import ExoBanner from '../../ExoBanner';
 import JuicyBanner from '../../JuicyBanner';
+import VastPreRollPlayer from '../../VastPreRollPlayer';
 import { getSimilarIndianVideos, type FeedVideo } from '../../../lib/smartFeed';
 
 export const revalidate = 3600;
@@ -213,14 +214,7 @@ export default async function WatchPage({
 
         <section className="mt-5">
           <div className="w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
-            <iframe
-              src={embedUrl}
-              title={pageTitle}
-              className="w-full h-full"
-              frameBorder="0"
-              allowFullScreen
-              allow="autoplay; fullscreen; encrypted-media"
-            />
+            <VastPreRollPlayer embedUrl={embedUrl} title={pageTitle} poster={thumbUrl} />
           </div>
 
           <div className="mt-4 bg-[#111] border border-gray-800 rounded-2xl p-4 sm:p-5">

@@ -1,3 +1,5 @@
+import VastPreRollPlayer from '../../VastPreRollPlayer';
+import ExoNativeAd from '../../ExoNativeAd';
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -685,6 +687,7 @@ export default function WatchClient({
           </div>
         </footer>
       </div>
+            <ExoNativeAd />
     </div>
   );
 }
