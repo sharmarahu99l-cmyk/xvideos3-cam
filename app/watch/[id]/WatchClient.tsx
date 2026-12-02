@@ -1,7 +1,6 @@
+'use client';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
 import ExoNativeAd from '../../ExoNativeAd';
-'use client';
-
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';

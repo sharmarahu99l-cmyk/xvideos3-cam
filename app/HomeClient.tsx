@@ -1,6 +1,5 @@
-import ExoNativeAd from './ExoNativeAd';
 'use client';
-
+import ExoNativeAd from './ExoNativeAd';
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
