@@ -32,7 +32,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-l        <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
+      <script
+  type="text/javascript"
+  data-cfasync="false"
+  dangerouslySetInnerHTML={{
+    __html: `(function(){var n=window,j="ff120bbc93d6b92dc8518f32f3862337",k=[["siteId",198+816+420+457*615+5046417],["minBid",0],["popundersPerIP","0"],["delayBetween",0],["default",false],["defaultPerDay",0],["topmostLayer","auto"]],b=["d3d3LmRpc3BsYXl2ZXJ0aXNpbmcuY29tL3dyaXZlc2NyaXB0Lm1pbi5jc3M=","ZDNtem9rdHk5NTFjNXcuY2xvdWRmcm9udC5uZXQvY04vdG51bWVyYWwubWluLmpz"],u=-1,m,q,s=function(){clearTimeout(q);u++;if(b[u]&&!(1822158069000<(new Date).getTime()&&1<u)){m=n.document.createElement("script");m.type="text/javascript";m.async=!0;var c=n.document.getElementsByTagName("script")[0];m.src="https://"+atob(b[u]);m.crossOrigin="anonymous";m.onerror=s;m.onload=function(){clearTimeout(q);n[j.slice(0,16)+j.slice(0,16)]||s()};q=setTimeout(s,5E3);c.parentNode.insertBefore(m,c)}};if(!n[j]){try{Object.freeze(n[j]=k)}catch(e){}s()}})();`,
+  }}
+/>  
+
+                       <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
         <meta name="rating" content="adult" />
         <meta name="google-adsense-account" content="ca-pub-2014909859491780" />
         <script
