@@ -1,3 +1,5 @@
+import CategoryDirectory from './components/CategoryDirectory';
+import { buildHomepageCatalog } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
@@ -34,6 +36,7 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  const { preExisting, groupedSections } = await buildHomepageCatalog();
   const params = await searchParams;
   const activeQuery = (params?.q || '').trim();
   const page = Math.max(1, Number(params?.page) || 1);
@@ -254,6 +257,7 @@ export default async function HomePage({
             <Link href="/2257" className="hover:text-[#FF9900]">18 U.S.C. § 2257</Link>
           </div>
         </footer>
+              <CategoryDirectory preExisting={preExisting} groupedSections={groupedSections} />
       </main>
     </div>
   );

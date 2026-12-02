@@ -43,34 +43,34 @@ export function getAllCatalogCategories(): CategoryEntry[] {
   return all;
 }
 
+export function isFullWidescreenThumb(t?: ApiThumb | null): boolean {
+  if (!t || typeof t.src !== 'string' || !t.src) return false;
+  if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.height <= 0) {
+    return false;
+  }
+  // Reject vertical/mobile thumbnails (e.g. 204x360, 270x360); require true 16:9 HD (e.g. 640x360)
+  return t.width >= 480 && t.width / t.height >= 1.5;
+}
+
 function pickHdLandscapeThumb(video: ApiVideo): string | null {
   const frames: ApiThumb[] = [
     ...(Array.isArray(video.thumbs) ? video.thumbs : []),
     ...(video.default_thumb ? [video.default_thumb] : []),
   ];
 
-  // Require widescreen 16:9 HD frame (width >= 480 and width > height)
-  const widescreen = frames.filter(
-    (f) =>
-      typeof f.src === 'string' &&
-      f.src.length > 0 &&
-      typeof f.width === 'number' &&
-      typeof f.height === 'number' &&
-      f.width >= 480 &&
-      f.width > f.height
-  );
-
+  const widescreen = frames.filter(isFullWidescreenThumb);
   if (widescreen.length === 0) return null;
+
+  // Pick a bright mid-clip frame rather than frame 1
   const mid = Math.min(widescreen.length - 1, Math.floor(widescreen.length * 0.45));
   return widescreen[mid].src || widescreen[0].src || null;
 }
 
-async function fetchBestDailyCandidates(query: string): Promise<ApiVideo[]> {
+async function fetchBestDailyCandidates(query: string, page = 1): Promise<ApiVideo[]> {
   try {
-    // Revalidates every 86400s (24 hours) so thumbnails refresh daily with top-rated videos
     const url = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
       query
-    )}&per_page=15&page=1&thumbsize=big&order=top-weekly&format=json`;
+    )}&per_page=30&page=${page}&thumbsize=big&order=top-weekly&format=json`;
     const res = await fetch(url, { next: { revalidate: 86400 } });
     if (!res.ok) return [];
     const data = await res.json();
@@ -86,15 +86,20 @@ export async function attachDailyHdThumbs<T extends CategoryEntry>(
   const usedIds = new Set<string>();
   const usedUrls = new Set<string>();
 
-  // Batch requests in chunks of 15 to avoid upstream rate limits
   const fetched: Array<{ cat: T; videos: ApiVideo[] }> = [];
-  for (let i = 0; i < categories.length; i += 15) {
-    const slice = categories.slice(i, i + 15);
+  for (let i = 0; i < categories.length; i += 12) {
+    const slice = categories.slice(i, i + 12);
     const batch = await Promise.all(
-      slice.map(async (cat) => ({
-        cat,
-        videos: await fetchBestDailyCandidates(cat.query || cat.name),
-      }))
+      slice.map(async (cat) => {
+        const term = cat.query || cat.name;
+        const page1 = await fetchBestDailyCandidates(term, 1);
+        const hasLandscape = page1.some((v) => pickHdLandscapeThumb(v) !== null);
+        // If page 1 only had mobile vertical clips, fetch page 2 to find a 16:9 HD video
+        const videos = hasLandscape
+          ? page1
+          : [...page1, ...(await fetchBestDailyCandidates(term, 2))];
+        return { cat, videos };
+      })
     );
     fetched.push(...batch);
   }
@@ -113,4 +118,15 @@ export async function attachDailyHdThumbs<T extends CategoryEntry>(
     }
     return { ...cat, thumb: thumb || cat.thumb || '' };
   });
+}
+
+export async function buildHomepageCatalog() {
+  const preExisting = await attachDailyHdThumbs(catalog.featured);
+  const groupedSections = await Promise.all(
+    catalog.groups.map(async (g) => ({
+      title: g.title,
+      items: await attachDailyHdThumbs(g.items),
+    }))
+  );
+  return { preExisting, groupedSections };
 }

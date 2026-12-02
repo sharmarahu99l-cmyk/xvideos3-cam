@@ -1,3 +1,19 @@
+
+function hasWidescreenThumb(v: any): boolean {
+  const list = [
+    ...(Array.isArray(v?.thumbs) ? v.thumbs : []),
+    ...(v?.default_thumb ? [v.default_thumb] : []),
+  ];
+  return list.some(
+    (t: any) =>
+      typeof t?.width === 'number' &&
+      typeof t?.height === 'number' &&
+      t.height > 0 &&
+      t.width >= 480 &&
+      t.width / t.height >= 1.5
+  );
+}
+
 import { searchUnifiedVideos } from './keywordFeed';
 import { HOMEPAGE_CATEGORIES, NARROW_SEARCH_TERMS } from '../app/lib/seoData';
 
