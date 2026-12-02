@@ -48,6 +48,7 @@ export default function RootLayout({
           data-cfasync="false"
           dangerouslySetInnerHTML={{ __html: POPADS_SCRIPT }}
         />
+        <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a"></meta>
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <script
