@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
+import ExoBanner from '../../ExoBanner';
 import JuicyBanner from '../../JuicyBanner';
 import { getSimilarIndianVideos, type FeedVideo } from '../../../lib/smartFeed';
 

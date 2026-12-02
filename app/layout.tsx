@@ -1,3 +1,4 @@
+import ExoVideoSlider from './ExoVideoSlider';
 import type { Metadata } from 'next';
 import AgeGate from './AgeGate';
 import './globals.css';
@@ -49,7 +50,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: POPADS_SCRIPT }}
         />
         <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a"></meta>
-   <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js" /> 
+   <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js" /><script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js" /> 
+     
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <script
