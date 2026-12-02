@@ -1,5 +1,5 @@
 'use client';
-
+import ReelsVastAd from '../ReelsVastAd';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { trackUserInterest, normalizeTitleKey } from '../lib/userPrefs';
@@ -1053,6 +1053,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
           )}
         </div>
       )}
+          <ReelsVastAd />
     </div>
   );
 }
