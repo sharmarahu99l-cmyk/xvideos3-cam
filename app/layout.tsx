@@ -44,11 +44,6 @@ export default function RootLayout({
                        <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
         <meta name="rating" content="adult" />
         <meta name="google-adsense-account" content="ca-pub-2014909859491780" />
-        <script
-          type="text/javascript"
-          data-cfasync="false"
-          dangerouslySetInnerHTML={{ __html: POPADS_SCRIPT }}
-        />
         <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a"></meta>
            <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js" />
         <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js" />
