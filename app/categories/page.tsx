@@ -1,3 +1,4 @@
+import SmartThumbnail from '../components/SmartThumbnail';
 import type { Metadata } from 'next';
 import CategoriesClient from './CategoriesClient';
 import { ALL_CATEGORIES } from '../lib/seoData';
