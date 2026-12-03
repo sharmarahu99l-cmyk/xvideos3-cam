@@ -1,4 +1,5 @@
 'use client';
+import SmartThumbnail from '../../components/SmartThumbnail';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
 import ExoNativeAd from '../../ExoNativeAd';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -394,7 +395,7 @@ export default function WatchClient({
             </form>
 
             {showHints && searchInput.trim().length > 0 && hints.length > 0 && (
-              <div className="absolute left-0 right-0 mt-2 bg-[#161616] border border-gray-700 rounded-2xl shadow-2xl z-[10001] max-h-[60vh] overflow-y-auto">
+              <div className="absolute left-0 right-0 mt-2 bg-[#161616] border border-gray-700 rounded-none shadow-2xl z-[10001] max-h-[60vh] overflow-y-auto">
                 <div className="px-4 py-2 text-xs text-gray-400 border-b border-gray-800 flex justify-between items-center sticky top-0 bg-[#161616]">
                   <span>Suggestions ({hints.length})</span>
                   <button
@@ -440,7 +441,7 @@ export default function WatchClient({
             <span>REELS</span>
           </Link>
 
-          <Link href="/" onClick={scrollTopNow} className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter shrink-0">
+          <Link href="/" onClick={scrollTopNow} className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter shrink-0" aria-label="HubTube">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -473,7 +474,7 @@ export default function WatchClient({
                   key={item.slug}
                   href={`/category/${item.slug}`}
                   onClick={closeSidebar}
-                  className="flex items-center gap-3 bg-[#222] rounded-xl p-3 w-full text-left hover:bg-[#FF9900] hover:text-black text-white transition"
+                  className="flex items-center gap-3 bg-[#222] rounded-none p-3 w-full text-left hover:bg-[#FF9900] hover:text-black text-white transition"
                 >
                   <span className="text-xl">{item.icon}</span>
                   <span>{item.label}</span>
@@ -503,7 +504,7 @@ export default function WatchClient({
         />
 
         <JuicyBanner />
-<div className="mt-6 bg-[#111] p-6 rounded-2xl border border-gray-800">
+<div className="mt-6 bg-[#111] p-6 rounded-none border border-gray-800">
           <h1 className="text-white text-2xl md:text-3xl font-black mb-2 leading-snug">
             {video?.title || 'HD Desi & Viral Video Stream'}
           </h1>
@@ -587,7 +588,7 @@ export default function WatchClient({
           {loadingRelated ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {[...Array(10)].map((_, i) => (
-                <div key={i} className="bg-[#1a1a1a] rounded-2xl aspect-video animate-pulse" />
+                <div key={i} className="bg-[#1a1a1a] rounded-none aspect-video animate-pulse" />
               ))}
             </div>
           ) : (

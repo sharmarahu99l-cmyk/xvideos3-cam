@@ -1,5 +1,5 @@
 'use client';
-
+import SmartThumbnail from './components/SmartThumbnail';
 import { useState, useEffect, useRef, useMemo } from 'react';
 
 interface ThumbItem {
@@ -157,32 +157,16 @@ export default function VideoCard({ video }: { video: VideoCardData }) {
         setFrameIdx(0);
         setImgSrc(primary);
       }}
-      className="group bg-[#141414] rounded-2xl overflow-hidden border border-gray-800/80 hover:border-[#FF9900] transition duration-200 shadow-lg"
+      className="group bg-[#141414] rounded-none overflow-hidden border border-gray-800/80 hover:border-[#FF9900] transition duration-200 shadow-lg"
     >
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <img
-          src={imgSrc}
-          referrerPolicy="no-referrer"
-          alt={video.title}
-          loading="lazy"
-          decoding="async"
-          onError={() => {
-            if (fallback && imgSrc !== fallback) {
-              setImgSrc(fallback);
-            } else {
-              /* keep card visible */
-            }
-          }}
-          className={`w-full h-full object-cover transition-transform duration-500 ${
-            isPreviewing ? 'scale-105' : 'group-hover:scale-105'
-          }`}
-        />
+        <SmartThumbnail src={imgSrc} alt={video.title} />
 
-        <span className="absolute top-2 left-2 bg-black/85 text-[#FF9900] text-[10px] font-black px-2 py-0.5 rounded-md border border-[#FF9900]/40">
+        <span className="absolute top-2 left-2 bg-black/85 text-[#FF9900] text-[10px] font-black px-2 py-0.5 rounded-none border border-[#FF9900]/40">
           {isPreviewing && frames.length > 1 ? '▶ PREVIEW' : '4K / HD'}
         </span>
 
-        <span className="absolute bottom-2 right-2 bg-black/90 text-white text-xs font-bold px-2 py-0.5 rounded-md">
+        <span className="absolute bottom-2 right-2 bg-black/90 text-white text-xs font-bold px-2 py-0.5 rounded-none">
           {durationText}
         </span>
 

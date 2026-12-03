@@ -1,4 +1,5 @@
 'use client';
+import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
 import ExoNativeAd from './ExoNativeAd';
 import { useEffect, useState, useRef } from 'react';
@@ -640,7 +641,7 @@ export default function HomeClient({
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] sticky top-0 z-50 p-3 border-b border-gray-800">
         <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto">
-          <Link href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0">
+          <Link href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="HubTube">
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">H</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-white">UB</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">T</span>
@@ -688,7 +689,7 @@ export default function HomeClient({
             </form>
 
             {showHints && searchQuery.trim().length > 0 && hints.length > 0 && (
-              <div className="absolute left-0 right-0 mt-2 bg-[#161616] border border-gray-700 rounded-2xl shadow-2xl z-[10001] max-h-[65vh] overflow-y-auto">
+              <div className="absolute left-0 right-0 mt-2 bg-[#161616] border border-gray-700 rounded-none shadow-2xl z-[10001] max-h-[65vh] overflow-y-auto">
                 <div className="px-4 py-2 text-xs text-gray-400 border-b border-gray-800 flex justify-between items-center sticky top-0 bg-[#161616]">
                   <span>Suggestions ({hints.length})</span>
                   <button
@@ -768,7 +769,7 @@ export default function HomeClient({
                   key={item.slug}
                   href={`/category/${item.slug}`}
                   onClick={closeSidebar}
-                  className="flex items-center gap-3 bg-[#222] rounded-xl p-3 w-full text-left hover:bg-[#FF9900] hover:text-black text-white transition"
+                  className="flex items-center gap-3 bg-[#222] rounded-none p-3 w-full text-left hover:bg-[#FF9900] hover:text-black text-white transition"
                 >
                   <span className="text-xl">{item.icon}</span>
                   <span>{item.label}</span>
@@ -817,7 +818,7 @@ export default function HomeClient({
             onMouseLeave={() => setPauseReels(false)}
             onTouchStart={() => setPauseReels(true)}
             onTouchEnd={() => setPauseReels(false)}
-            className="mt-6 mb-8 bg-[#121212] border border-gray-800/90 rounded-2xl p-4"
+            className="mt-6 mb-8 bg-[#121212] border border-gray-800/90 rounded-none p-4"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -841,7 +842,7 @@ export default function HomeClient({
                 {[...Array(7)].map((_, idx) => (
                   <div
                     key={idx}
-                    className="w-36 sm:w-44 aspect-[9/16] shrink-0 rounded-2xl bg-[#1c1c1c] border border-gray-800 animate-pulse"
+                    className="w-36 sm:w-44 aspect-[9/16] shrink-0 rounded-none bg-[#1c1c1c] border border-gray-800 animate-pulse"
                   />
                 ))}
               </div>
@@ -851,14 +852,9 @@ export default function HomeClient({
                   <Link
                     key={`reel-card-${v.id}-${reelOffset}-${idx}`}
                     href="/reels"
-                    className="group relative w-36 sm:w-44 aspect-[9/16] shrink-0 rounded-2xl overflow-hidden bg-black border border-gray-800 hover:border-[#FF9900] transition snap-start shadow-lg"
+                    className="group relative w-36 sm:w-44 aspect-[9/16] shrink-0 rounded-none overflow-hidden bg-black border border-gray-800 hover:border-[#FF9900] transition snap-start shadow-lg"
                   >
-                    <img referrerPolicy="no-referrer"
-                      src={v.default_thumb.src}
-                      alt={v.title}
-                      loading="eager"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
+                    <SmartThumbnail src={v.default_thumb.src} alt={v.title} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
                     <span className="absolute top-2 left-2 bg-black/75 text-[#FF9900] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#FF9900]/40 uppercase">
                       🔥 {v._topic || 'REEL'}
@@ -882,7 +878,7 @@ export default function HomeClient({
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {[...Array(15)].map((_, i) => (
-                <div key={i} className="bg-[#1a1a1a] rounded-2xl overflow-hidden animate-pulse aspect-video" />
+                <div key={i} className="bg-[#1a1a1a] rounded-none overflow-hidden animate-pulse aspect-video" />
               ))}
             </div>
           ) : videos.length === 0 ? (
