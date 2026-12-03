@@ -49,8 +49,7 @@ function detectBlackBarZoom(img: HTMLImageElement): number {
   const { data } = ctx.getImageData(0, 0, w, h);
 
   // Threshold 34 catches compressed dark-gray/black bars from JPEG/AVIF thumbs
-  const isDarkPixel = (idx: number) =>
-    data[idx] < 34 && data[idx + 1] < 34 && data[idx + 2] < 34;
+  const isDarkPixel = (idx: number) => data[idx] < 48 && data[idx + 1] < 48 && data[idx + 2] < 48;
 
   const isBlackCol = (x: number): boolean => {
     let darkPixels = 0;
@@ -84,19 +83,19 @@ function detectBlackBarZoom(img: HTMLImageElement): number {
 
   let zoomX = 1.02;
   const totalBlackCols = leftBars + rightBars;
-  if (totalBlackCols >= 3) {
+  if (totalBlackCols >= 2) {
     const activeW = Math.max(0.3, (w - totalBlackCols) / w);
     zoomX = 1.05 / activeW;
   }
 
   let zoomY = 1.02;
   const totalBlackRows = topBars + bottomBars;
-  if (totalBlackRows >= 2) {
+  if (totalBlackRows >= 1) {
     const activeH = Math.max(0.32, (h - totalBlackRows) / h);
     zoomY = 1.05 / activeH;
   }
 
-  return Math.min(3.2, Number(Math.max(zoomX, zoomY).toFixed(2)));
+  return Math.min(4.0, Number(Math.max(zoomX, zoomY).toFixed(2)));
 }
 
 export default function SmartThumbnail({
@@ -150,7 +149,7 @@ export default function SmartThumbnail({
             if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
               const ratio = probe.naturalWidth / probe.naturalHeight;
               if (ratio < 1.65) {
-                computed = Math.min(3.2, Number(((16 / 9) / ratio).toFixed(2)));
+                computed = Math.min(4.0, Number(((16 / 9) / ratio).toFixed(2)));
               }
             }
             const barZoom = detectBlackBarZoom(probe);
@@ -210,7 +209,7 @@ export default function SmartThumbnail({
         if (el.naturalWidth > 0 && el.naturalHeight > 0) {
           const ratio = el.naturalWidth / el.naturalHeight;
           if (ratio < 1.65 && zoom <= 1.05) {
-            const quickZoom = Math.min(3.2, Number(((16 / 9) / ratio).toFixed(2)));
+            const quickZoom = Math.min(4.0, Number(((16 / 9) / ratio).toFixed(2)));
             savePersistedZoom(src, quickZoom);
             setZoom(quickZoom);
           }
