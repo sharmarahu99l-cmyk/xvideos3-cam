@@ -7,7 +7,7 @@ let activeScans = 0;
 const scanQueue: Array<() => void> = [];
 
 function pumpQueue() {
-  while (activeScans < 2 && scanQueue.length > 0) {
+  while (activeScans < 3 && scanQueue.length > 0) {
     const next = scanQueue.shift();
     if (next) next();
   }
@@ -36,42 +36,67 @@ function savePersistedZoom(src: string, val: number) {
   } catch {}
 }
 
-function detectPillarboxZoom(img: HTMLImageElement): number {
+function detectBlackBarZoom(img: HTMLImageElement): number {
   const w = 64;
   const h = 36;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return 1;
+  if (!ctx) return 1.02;
 
   ctx.drawImage(img, 0, 0, w, h);
   const { data } = ctx.getImageData(0, 0, w, h);
 
+  // Threshold 34 catches compressed dark-gray/black bars from JPEG/AVIF thumbs
+  const isDarkPixel = (idx: number) =>
+    data[idx] < 34 && data[idx + 1] < 34 && data[idx + 2] < 34;
+
   const isBlackCol = (x: number): boolean => {
     let darkPixels = 0;
     for (let y = 2; y < h - 2; y++) {
-      const idx = (y * w + x) * 4;
-      if (data[idx] < 24 && data[idx + 1] < 24 && data[idx + 2] < 24) {
-        darkPixels++;
-      }
+      if (isDarkPixel((y * w + x) * 4)) darkPixels++;
     }
-    return darkPixels / (h - 4) >= 0.85;
+    return darkPixels / (h - 4) >= 0.82;
   };
 
+  const isBlackRow = (y: number): boolean => {
+    let darkPixels = 0;
+    for (let x = 2; x < w - 2; x++) {
+      if (isDarkPixel((y * w + x) * 4)) darkPixels++;
+    }
+    return darkPixels / (w - 4) >= 0.82;
+  };
+
+  // Detect left & right pillarbox bars
   let leftBars = 0;
-  while (leftBars < Math.floor(w * 0.42) && isBlackCol(leftBars)) leftBars++;
+  while (leftBars < Math.floor(w * 0.44) && isBlackCol(leftBars)) leftBars++;
 
   let rightBars = 0;
-  while (rightBars < Math.floor(w * 0.42) && isBlackCol(w - 1 - rightBars)) rightBars++;
+  while (rightBars < Math.floor(w * 0.44) && isBlackCol(w - 1 - rightBars)) rightBars++;
 
+  // Detect top & bottom letterbox bars
+  let topBars = 0;
+  while (topBars < Math.floor(h * 0.42) && isBlackRow(topBars)) topBars++;
+
+  let bottomBars = 0;
+  while (bottomBars < Math.floor(h * 0.42) && isBlackRow(h - 1 - bottomBars)) bottomBars++;
+
+  let zoomX = 1.02;
   const totalBlackCols = leftBars + rightBars;
-  if (totalBlackCols >= 5) {
-    const activeFraction = Math.max(0.32, (w - totalBlackCols) / w);
-    return Math.min(3.1, Number((1.03 / activeFraction).toFixed(2)));
+  if (totalBlackCols >= 3) {
+    const activeW = Math.max(0.3, (w - totalBlackCols) / w);
+    zoomX = 1.05 / activeW;
   }
 
-  return 1;
+  let zoomY = 1.02;
+  const totalBlackRows = topBars + bottomBars;
+  if (totalBlackRows >= 2) {
+    const activeH = Math.max(0.32, (h - totalBlackRows) / h);
+    zoomY = 1.05 / activeH;
+  }
+
+  return Math.min(3.2, Number(Math.max(zoomX, zoomY).toFixed(2)));
 }
 
 export default function SmartThumbnail({
@@ -85,7 +110,7 @@ export default function SmartThumbnail({
   className?: string;
   priority?: boolean;
 }) {
-  const [zoom, setZoom] = useState<number>(() => readPersistedZoom(src) || 1);
+  const [zoom, setZoom] = useState<number>(() => readPersistedZoom(src) || 1.02);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
@@ -121,51 +146,55 @@ export default function SmartThumbnail({
 
         probe.onload = () => {
           try {
-            let computed = 1;
+            let computed = 1.02;
             if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
               const ratio = probe.naturalWidth / probe.naturalHeight;
-              if (ratio < 1.55) {
-                computed = Math.min(3.1, Number(((16 / 9) / ratio).toFixed(2)));
+              if (ratio < 1.65) {
+                computed = Math.min(3.2, Number(((16 / 9) / ratio).toFixed(2)));
               }
             }
-            const barZoom = detectPillarboxZoom(probe);
+            const barZoom = detectBlackBarZoom(probe);
             finish(Math.max(computed, barZoom));
           } catch {
-            finish(1);
+            finish(1.02);
           }
         };
 
-        probe.onerror = () => finish(1);
+        probe.onerror = () => finish(1.02);
       });
       pumpQueue();
     };
 
-    // Wait until after initial LCP/hydration window before scanning visible thumbnails
-    delayTimer = setTimeout(() => {
-      if (cancelled) return;
-      const el = imgRef.current;
-      if (!el || typeof IntersectionObserver === 'undefined') {
-        enqueueScan();
-        return;
-      }
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            observer?.disconnect();
-            enqueueScan();
-          }
-        },
-        { rootMargin: '150px' }
-      );
-      observer.observe(el);
-    }, 3200);
+    // Priority above-the-fold cards scan right after paint; offscreen cards wait & observe
+    if (priority) {
+      delayTimer = setTimeout(enqueueScan, 400);
+    } else {
+      delayTimer = setTimeout(() => {
+        if (cancelled) return;
+        const el = imgRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') {
+          enqueueScan();
+          return;
+        }
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              observer?.disconnect();
+              enqueueScan();
+            }
+          },
+          { rootMargin: '200px' }
+        );
+        observer.observe(el);
+      }, 2200);
+    }
 
     return () => {
       cancelled = true;
       if (delayTimer) clearTimeout(delayTimer);
       observer?.disconnect();
     };
-  }, [src]);
+  }, [src, priority]);
 
   return (
     <img
@@ -180,22 +209,18 @@ export default function SmartThumbnail({
         const el = e.currentTarget;
         if (el.naturalWidth > 0 && el.naturalHeight > 0) {
           const ratio = el.naturalWidth / el.naturalHeight;
-          if (ratio < 1.55 && zoom === 1) {
-            const quickZoom = Math.min(3.1, Number(((16 / 9) / ratio).toFixed(2)));
+          if (ratio < 1.65 && zoom <= 1.05) {
+            const quickZoom = Math.min(3.2, Number(((16 / 9) / ratio).toFixed(2)));
             savePersistedZoom(src, quickZoom);
             setZoom(quickZoom);
           }
         }
       }}
-      style={
-        zoom > 1
-          ? {
-              transform: `scale(${zoom})`,
-              transformOrigin: 'center center',
-            }
-          : undefined
-      }
-      className={`w-full h-full object-cover object-center rounded-none ${className}`}
+      style={{
+        transform: `scale(${zoom})`,
+        transformOrigin: 'center center',
+      }}
+      className={`w-full h-full object-cover object-center transition-transform duration-300 ${className}`}
     />
   );
 }
