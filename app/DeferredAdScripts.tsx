@@ -6,17 +6,19 @@ export default function DeferredAdScripts() {
   useEffect(() => {
     let loaded = false;
 
-    const loadProviders = () => {
+    const loadThirdParty = () => {
       if (loaded) return;
       loaded = true;
       cleanup();
 
-      const urls = [
+      const scripts = [
         'https://a.magsrv.com/ad-provider.js',
         'https://a.pemsrv.com/ad-provider.js',
+        'https://c.adsco.re/',
+        'https://www.displayvertising.com/wrivescript.min.css',
       ];
 
-      urls.forEach((src) => {
+      scripts.forEach((src) => {
         if (document.querySelector(`script[src="${src}"]`)) return;
         const s = document.createElement('script');
         s.async = true;
@@ -29,13 +31,13 @@ export default function DeferredAdScripts() {
     const events = ['scroll', 'touchstart', 'mousemove', 'click', 'keydown'];
     const cleanup = () => {
       clearTimeout(timer);
-      events.forEach((ev) => window.removeEventListener(ev, loadProviders));
+      events.forEach((ev) => window.removeEventListener(ev, loadThirdParty));
     };
 
     events.forEach((ev) =>
-      window.addEventListener(ev, loadProviders, { passive: true, once: true })
+      window.addEventListener(ev, loadThirdParty, { passive: true, once: true })
     );
-    const timer = setTimeout(loadProviders, 3800);
+    const timer = setTimeout(loadThirdParty, 4500);
 
     return cleanup;
   }, []);

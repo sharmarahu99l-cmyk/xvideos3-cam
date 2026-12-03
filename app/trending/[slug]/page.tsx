@@ -187,7 +187,7 @@ export default async function TrendingTopicPage({
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             {cfg.h1}
           </h1>
-          <Link
+          <Link prefetch={false}
             href="/categories"
             className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-500 hover:text-amber-300"
           >
@@ -202,7 +202,7 @@ export default async function TrendingTopicPage({
       <section aria-label={cfg.h1}>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
           {displayVideos.map((video) => (
-            <Link
+            <Link prefetch={false}
               key={video.id}
               href={`/watch/${encodeURIComponent(video.id)}`}
               className="group overflow-hidden rounded-lg border border-zinc-800/80 bg-zinc-900/60 transition hover:border-amber-500/50 hover:bg-zinc-900"

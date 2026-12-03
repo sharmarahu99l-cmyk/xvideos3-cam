@@ -88,20 +88,20 @@ export default async function CategoryPage({
 
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
+          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
             <span className="text-white">UBE</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link
+            <Link prefetch={false}
               href="/reels"
               className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3.5 py-2 rounded-full transition"
             >
               ▶ REELS
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/"
               className="bg-[#222] hover:bg-[#FF9900] hover:text-black text-white font-bold text-xs px-3.5 py-2 rounded-full transition"
             >
@@ -113,7 +113,7 @@ export default async function CategoryPage({
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-3 flex items-center gap-2">
-          <Link href="/" className="hover:text-[#FF9900] transition">
+          <Link prefetch={false} href="/" className="hover:text-[#FF9900] transition">
             HubTube
           </Link>
           <span>/</span>
@@ -133,7 +133,7 @@ export default async function CategoryPage({
 
         <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
           {videos.map((video) => (
-            <Link key={video.id} href={`/watch/${video.id}`} className="block">
+            <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
               <VideoCard video={video as never} />
             </Link>
           ))}
@@ -141,7 +141,7 @@ export default async function CategoryPage({
 
         <div className="mt-10 flex justify-center items-center gap-3">
           {page > 1 && (
-            <Link
+            <Link prefetch={false}
               href={page === 2 ? `/category/${slug}` : `/category/${slug}?page=${page - 1}`}
               className="px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
             >
@@ -151,7 +151,7 @@ export default async function CategoryPage({
           <span className="px-4 py-2 bg-[#161616] rounded-full text-sm font-bold text-[#FF9900]">
             Page {page}
           </span>
-          <Link
+          <Link prefetch={false}
             href={`/category/${slug}?page=${page + 1}`}
             className="px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
           >
@@ -163,7 +163,7 @@ export default async function CategoryPage({
           <h2 className="text-lg font-black text-[#FF9900] mb-3">Related Categories</h2>
           <div className="flex flex-wrap gap-2 mb-6">
             {HOMEPAGE_CATEGORIES.map((cat) => (
-              <Link
+              <Link prefetch={false}
                 key={cat}
                 href={`/category/${toCategorySlug(cat)}`}
                 className="text-xs bg-[#161616] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1.5 rounded-full border border-gray-800 transition"
@@ -176,7 +176,7 @@ export default async function CategoryPage({
           <h2 className="text-lg font-black text-[#FF9900] mb-3">Narrow Your Search</h2>
           <div className="flex flex-wrap gap-2">
             {NARROW_SEARCH_TERMS.map((term) => (
-              <Link
+              <Link prefetch={false}
                 key={term}
                 href={`/?q=${encodeURIComponent(term)}`}
                 className="text-xs bg-[#141414] hover:bg-[#FF9900] hover:text-black text-gray-400 px-3 py-1.5 rounded-full border border-gray-800 transition"

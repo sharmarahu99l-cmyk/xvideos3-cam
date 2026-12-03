@@ -82,7 +82,7 @@ export default function PartnersPage() {
       </section>
 
       <div className="mt-8 text-xs text-zinc-500">
-        <Link href="/" className="hover:text-zinc-300">
+        <Link prefetch={false} href="/" className="hover:text-zinc-300">
           ← Back to IndianSexVideo.tv Home
         </Link>
       </div>

@@ -33,7 +33,7 @@ export default function ReelsSeoBlock() {
       {clips.length > 0 && (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
           {clips.map((v) => (
-            <Link
+            <Link prefetch={false}
               key={v.id}
               href={`/watch/${encodeURIComponent(v.id)}`}
               className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/70 hover:border-amber-500"

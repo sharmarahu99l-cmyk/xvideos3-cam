@@ -68,7 +68,7 @@ export default function HistoryPage() {
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/" className="text-3xl font-black tracking-tighter">
+          <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -76,7 +76,7 @@ export default function HistoryPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <Link
+            <Link prefetch={false}
               href="/"
               className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition"
             >
@@ -112,13 +112,13 @@ export default function HistoryPage() {
               Watch history is private and only saved for registered members. Sign in or create a free account to track the videos you watch.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
+              <Link prefetch={false}
                 href="/login"
                 className="px-8 py-3.5 bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black rounded-full transition"
               >
                 SIGN IN
               </Link>
-              <Link
+              <Link prefetch={false}
                 href="/signup"
                 className="px-8 py-3.5 bg-[#222] hover:bg-[#333] text-white border border-gray-700 font-black rounded-full transition"
               >
@@ -153,7 +153,7 @@ export default function HistoryPage() {
                 <p className="text-gray-500 text-sm mb-6">
                   Videos you watch while signed in will appear here automatically.
                 </p>
-                <Link
+                <Link prefetch={false}
                   href="/"
                   className="inline-block px-8 py-3 bg-[#FF9900] text-black font-black rounded-full hover:bg-[#ffaa33] transition"
                 >
@@ -163,7 +163,7 @@ export default function HistoryPage() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                 {videos.map((v) => (
-                  <Link key={v.id} href={`/watch/${v.id}`} className="block">
+                  <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} className="block">
                     <VideoCard video={v} />
                   </Link>
                 ))}

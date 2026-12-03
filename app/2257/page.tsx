@@ -12,13 +12,13 @@ export default function Compliance2257Page() {
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-3xl font-black tracking-tighter">
+          <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
             <span className="text-white">UBE</span>
           </Link>
-          <Link href="/" className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition">
+          <Link prefetch={false} href="/" className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition">
             ← Home
           </Link>
         </div>

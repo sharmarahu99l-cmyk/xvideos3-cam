@@ -131,7 +131,7 @@ export default async function ReelsTopicPage({
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             {cfg.h1}
           </h1>
-          <Link
+          <Link prefetch={false}
             href="/reels"
             className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400"
           >
@@ -146,7 +146,7 @@ export default async function ReelsTopicPage({
       <section aria-label={cfg.h1}>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
           {displayVideos.map((video) => (
-            <Link
+            <Link prefetch={false}
               key={video.id}
               href={`/watch/${encodeURIComponent(video.id)}`}
               className="group overflow-hidden rounded-lg border border-zinc-800/80 bg-zinc-900/60 transition hover:border-amber-500/50 hover:bg-zinc-900"

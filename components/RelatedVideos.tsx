@@ -52,7 +52,7 @@ export default function RelatedVideos({
         <h2 className="text-lg font-bold text-white sm:text-xl">
           Related HD &amp; Desi Videos
         </h2>
-        <Link
+        <Link prefetch={false}
           href="/categories"
           className="text-xs font-medium text-amber-400 hover:underline"
         >
@@ -62,7 +62,7 @@ export default function RelatedVideos({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {picked.map((video) => (
-          <Link
+          <Link prefetch={false}
             key={video.id}
             href={`/watch/${encodeURIComponent(video.id)}`}
             className="group overflow-hidden rounded-lg border border-zinc-800/80 bg-zinc-900/60 transition hover:border-amber-500/50 hover:bg-zinc-900"

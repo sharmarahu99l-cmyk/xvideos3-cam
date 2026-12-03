@@ -62,13 +62,13 @@ export default function SignupPage() {
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd] flex flex-col">
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-3xl font-black tracking-tighter">
+          <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
             <span className="text-white">UBE</span>
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/"
             className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition"
           >
@@ -162,7 +162,7 @@ export default function SignupPage() {
 
           <p className="text-sm text-gray-400 text-center mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="text-[#FF9900] font-bold hover:underline">
+            <Link prefetch={false} href="/login" className="text-[#FF9900] font-bold hover:underline">
               Sign In
             </Link>
           </p>

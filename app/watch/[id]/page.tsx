@@ -170,7 +170,7 @@ export default async function WatchPage({
 
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
+          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -193,13 +193,13 @@ export default async function WatchPage({
           </form>
 
           <nav className="flex items-center gap-2">
-            <Link
+            <Link prefetch={false}
               href="/categories"
               className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
             >
               Categories
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/reels"
               className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
             >
@@ -239,7 +239,7 @@ export default async function WatchPage({
             {keywordList.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {keywordList.map((tag) => (
-                  <Link
+                  <Link prefetch={false}
                     key={tag}
                     href={`/?q=${encodeURIComponent(tag)}`}
                     className="text-xs bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1 rounded-full border border-gray-800 transition"
@@ -262,7 +262,7 @@ export default async function WatchPage({
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             {similarVideos.map((item) => (
-              <Link key={item.id} href={`/watch/${item.id}`} className="block">
+              <Link prefetch={false} key={item.id} href={`/watch/${item.id}`} className="block">
                 <VideoCard video={item as never} />
               </Link>
             ))}
@@ -270,7 +270,7 @@ export default async function WatchPage({
 
           <div className="mt-8 flex justify-center items-center gap-3">
             {relatedPage > 1 && (
-              <Link
+              <Link prefetch={false}
                 href={`/watch/${encodeURIComponent(id)}?page=${relatedPage - 1}`}
                 className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
@@ -280,7 +280,7 @@ export default async function WatchPage({
             <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
               Page {relatedPage}
             </span>
-            <Link
+            <Link prefetch={false}
               href={`/watch/${encodeURIComponent(id)}?page=${relatedPage + 1}`}
               className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >

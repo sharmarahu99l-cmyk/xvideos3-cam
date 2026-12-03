@@ -87,7 +87,7 @@ export default async function HomePage({
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
+          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -111,13 +111,13 @@ export default async function HomePage({
           </form>
 
           <nav className="flex items-center gap-2">
-            <Link
+            <Link prefetch={false}
               href="/viral-desi-mms"
               className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
             >
               🔥 Viral Desi MMS
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/reels"
               className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
             >
@@ -137,14 +137,14 @@ export default async function HomePage({
               <h1 className="text-lg sm:text-xl font-black text-white">
                 Indian &amp; Desi Sex Video Categories
               </h1>
-              <Link href="/categories" className="text-xs font-bold text-[#FF9900] hover:underline">
+              <Link prefetch={false} href="/categories" className="text-xs font-bold text-[#FF9900] hover:underline">
                 View All →
               </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
               {categoryCards.map((cat) => (
-                <Link
+                <Link prefetch={false}
                   key={cat.slug}
                   href={`/category/${cat.slug}`}
                   className="group relative aspect-video rounded-xl overflow-hidden bg-[#161616] border border-gray-800 hover:border-[#FF9900] transition block"
@@ -175,7 +175,7 @@ export default async function HomePage({
               {activeQuery ? `Search Results: "${activeQuery}"` : "Today's Selection"}
             </h2>
             {activeQuery && (
-              <Link href="/" className="text-xs text-gray-400 hover:text-white underline">
+              <Link prefetch={false} href="/" className="text-xs text-gray-400 hover:text-white underline">
                 Reset Filter
               </Link>
             )}
@@ -183,7 +183,7 @@ export default async function HomePage({
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             {todaysVideos.map((video) => (
-              <Link key={video.id} href={`/watch/${video.id}`} className="block">
+              <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
                 <VideoCard video={video as never} />
               </Link>
             ))}
@@ -191,7 +191,7 @@ export default async function HomePage({
 
           <div className="mt-8 flex justify-center items-center gap-3">
             {page > 1 && (
-              <Link
+              <Link prefetch={false}
                 href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page - 1}`}
                 className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
@@ -201,7 +201,7 @@ export default async function HomePage({
             <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
               Page {page}
             </span>
-            <Link
+            <Link prefetch={false}
               href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page + 1}`}
               className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >
@@ -217,7 +217,7 @@ export default async function HomePage({
           </h2>
           <div className="flex flex-wrap gap-2">
             {ALL_CATEGORIES.map((cat) => (
-              <Link
+              <Link prefetch={false}
                 key={cat}
                 href={`/category/${toCategorySlug(cat)}`}
                 className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
@@ -235,7 +235,7 @@ export default async function HomePage({
           </h2>
           <div className="flex flex-wrap gap-2">
             {NARROW_SEARCH_TERMS.map((term) => (
-              <Link
+              <Link prefetch={false}
                 key={term}
                 href={`/?q=${encodeURIComponent(term)}`}
                 className="text-xs bg-[#181818] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1.5 rounded-full border border-gray-800 transition"
@@ -251,10 +251,10 @@ export default async function HomePage({
             <strong>HubTube</strong> (indiansexvideo.tv) is the #1 resource for high quality desi porn, Indian amateur videos, and viral Desi MMS.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/terms" className="hover:text-[#FF9900]">Terms</Link>
-            <Link href="/privacy" className="hover:text-[#FF9900]">Privacy</Link>
-            <Link href="/dmca" className="hover:text-[#FF9900]">DMCA</Link>
-            <Link href="/2257" className="hover:text-[#FF9900]">18 U.S.C. § 2257</Link>
+            <Link prefetch={false} href="/terms" className="hover:text-[#FF9900]">Terms</Link>
+            <Link prefetch={false} href="/privacy" className="hover:text-[#FF9900]">Privacy</Link>
+            <Link prefetch={false} href="/dmca" className="hover:text-[#FF9900]">DMCA</Link>
+            <Link prefetch={false} href="/2257" className="hover:text-[#FF9900]">18 U.S.C. § 2257</Link>
           </div>
         </footer>
               <CategoryDirectory preExisting={preExisting} groupedSections={groupedSections} />

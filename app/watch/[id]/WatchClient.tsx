@@ -433,7 +433,7 @@ export default function WatchClient({
             )}
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/reels"
             className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs md:text-sm px-3 py-1.5 rounded-full flex items-center gap-1 shrink-0 transition"
           >
@@ -441,7 +441,7 @@ export default function WatchClient({
             <span>REELS</span>
           </Link>
 
-          <Link href="/" onClick={scrollTopNow} className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter shrink-0" aria-label="HubTube">
+          <Link prefetch={false} href="/" onClick={scrollTopNow} className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter shrink-0" aria-label="HubTube">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -470,7 +470,7 @@ export default function WatchClient({
           {showVideoSub && (
             <div className="mt-2 px-6 space-y-3 pb-3">
               {SIDEBAR_VIDEO_LINKS.map((item) => (
-                <Link
+                <Link prefetch={false}
                   key={item.slug}
                   href={`/category/${item.slug}`}
                   onClick={closeSidebar}
@@ -483,16 +483,16 @@ export default function WatchClient({
             </div>
           )}
 
-          <Link href="/category/desi" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🔥 DESI VIDEOS</Link>
-          <Link href="/reels" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-black flex items-center gap-3 border-b border-gray-700">🎬 REELS (SWIPE)</Link>
-          <Link href="/category/viral-desi-mms" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">⚡ VIRAL DESI MMS</Link>
-          <Link href="/category/4k" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">4K PORN</Link>
-          <Link href="/category/best-videos" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">BEST VIDEOS</Link>
-          <Link href="/categories" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ CATEGORIES</Link>
-          <Link href="/pornstars" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ PORNSTARS</Link>
-          <Link href="/history" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🕒 WATCH HISTORY</Link>
-          <Link href="/login" onClick={closeSidebar} className="px-6 py-4 text-white text-lg font-medium flex items-center gap-3 border-b border-gray-700 hover:text-[#FF9900]">🔑 SIGN IN</Link>
-          <Link href="/signup" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-bold flex items-center gap-3 border-b border-gray-700">✨ SIGN UP</Link>
+          <Link prefetch={false} href="/category/desi" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🔥 DESI VIDEOS</Link>
+          <Link prefetch={false} href="/reels" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-black flex items-center gap-3 border-b border-gray-700">🎬 REELS (SWIPE)</Link>
+          <Link prefetch={false} href="/category/viral-desi-mms" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">⚡ VIRAL DESI MMS</Link>
+          <Link prefetch={false} href="/category/4k" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">4K PORN</Link>
+          <Link prefetch={false} href="/category/best-videos" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">BEST VIDEOS</Link>
+          <Link prefetch={false} href="/categories" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ CATEGORIES</Link>
+          <Link prefetch={false} href="/pornstars" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ PORNSTARS</Link>
+          <Link prefetch={false} href="/history" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🕒 WATCH HISTORY</Link>
+          <Link prefetch={false} href="/login" onClick={closeSidebar} className="px-6 py-4 text-white text-lg font-medium flex items-center gap-3 border-b border-gray-700 hover:text-[#FF9900]">🔑 SIGN IN</Link>
+          <Link prefetch={false} href="/signup" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-bold flex items-center gap-3 border-b border-gray-700">✨ SIGN UP</Link>
         </div>
       )}
 
@@ -531,7 +531,7 @@ export default function WatchClient({
                   const slug = toCategorySlug(tag);
                   if (!slug) return null;
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={tag}
                       href={`/category/${slug}`}
                       onClick={scrollTopNow}
@@ -595,7 +595,7 @@ export default function WatchClient({
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                 {related.slice(0, 15).map((v) => (
-                  <Link key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
+                  <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
                     <VideoCard video={v} />
                   </Link>
                 ))}
@@ -608,7 +608,7 @@ export default function WatchClient({
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                     {related.slice(15).map((v) => (
-                      <Link key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
+                      <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
                         <VideoCard video={v} />
                       </Link>
                     ))}
@@ -652,7 +652,7 @@ export default function WatchClient({
           </p>
           <div className="flex flex-wrap gap-2 mb-8">
             {SEO_DESI_HUB_LINKS.map((term) => (
-              <Link
+              <Link prefetch={false}
                 key={term}
                 href={`/category/${toCategorySlug(term)}`}
                 onClick={scrollTopNow}
@@ -665,19 +665,19 @@ export default function WatchClient({
 
           <div className="pt-6 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-400">
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/terms" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/terms" className="hover:text-[#FF9900] transition">
                 Terms of Service
               </Link>
-              <Link href="/privacy" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/privacy" className="hover:text-[#FF9900] transition">
                 Privacy Policy
               </Link>
-              <Link href="/dmca" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/dmca" className="hover:text-[#FF9900] transition">
                 DMCA / Takedown
               </Link>
-              <Link href="/2257" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/2257" className="hover:text-[#FF9900] transition">
                 18 U.S.C. § 2257
               </Link>
-              <Link href="/api/feed.xml" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/api/feed.xml" className="hover:text-[#FF9900] transition">
                 MRSS Feed
               </Link>
             </div>

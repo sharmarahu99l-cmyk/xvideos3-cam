@@ -47,7 +47,7 @@ export default function CategoriesClient({
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
+          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
             <span className="text-[#FF9900]">H</span>
             <span className="text-white">UB</span>
             <span className="text-[#FF9900]">T</span>
@@ -63,13 +63,13 @@ export default function CategoriesClient({
           />
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link
+            <Link prefetch={false}
               href="/reels"
               className="bg-[#FF9900] text-black font-black text-xs px-3.5 py-2 rounded-full"
             >
               ▶ REELS
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/"
               className="text-xs sm:text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-3.5 py-2 rounded-full transition"
             >
@@ -84,7 +84,7 @@ export default function CategoriesClient({
           <h1 className="text-2xl md:text-3xl font-black text-[#FF9900]">
             All Categories ({filteredCategories.length})
           </h1>
-          <Link href="/pornstars" className="text-sm font-bold text-[#FF9900] hover:underline">
+          <Link prefetch={false} href="/pornstars" className="text-sm font-bold text-[#FF9900] hover:underline">
             Browse All Pornstars →
           </Link>
         </div>
@@ -95,7 +95,7 @@ export default function CategoriesClient({
             const imgSrc = thumbs[cat] || '';
 
             return (
-              <Link
+              <Link prefetch={false}
                 key={cat}
                 href={`/category/${slug}`}
                 className="group relative aspect-video bg-[#181818] rounded-2xl overflow-hidden border border-gray-800 hover:border-[#FF9900] transition shadow-lg flex items-end"

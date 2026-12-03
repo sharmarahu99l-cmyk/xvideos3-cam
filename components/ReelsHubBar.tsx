@@ -13,7 +13,7 @@ export default function ReelsHubBar({ activeSlug }: { activeSlug?: string }) {
       aria-label="Featured Reels Topics"
       className="mb-5 flex items-center gap-2 overflow-x-auto pb-1"
     >
-      <Link
+      <Link prefetch={false}
         href="/reels"
         className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
           !activeSlug
@@ -27,7 +27,7 @@ export default function ReelsHubBar({ activeSlug }: { activeSlug?: string }) {
       {HUBS.map((hub) => {
         const isActive = activeSlug === hub.slug;
         return (
-          <Link
+          <Link prefetch={false}
             key={hub.slug}
             href={`/reels/${hub.slug}`}
             className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
@@ -41,7 +41,7 @@ export default function ReelsHubBar({ activeSlug }: { activeSlug?: string }) {
         );
       })}
 
-      <Link
+      <Link prefetch={false}
         href="/categories"
         className="shrink-0 rounded-full border border-zinc-800/80 bg-zinc-950 px-3.5 py-1.5 text-xs font-medium text-zinc-400 hover:border-zinc-700 hover:text-white"
       >

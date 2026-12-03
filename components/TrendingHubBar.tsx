@@ -23,7 +23,7 @@ export default function TrendingHubBar({ activeSlug }: { activeSlug?: string }) 
       {TRENDING_HUBS.map((hub) => {
         const isActive = activeSlug === hub.slug;
         return (
-          <Link
+          <Link prefetch={false}
             key={hub.slug}
             href={`/trending/${hub.slug}`}
             className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${

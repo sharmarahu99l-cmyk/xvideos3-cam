@@ -738,7 +738,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
       {/* Sleek Top Overlay */}
       <header className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/90 via-black/55 to-transparent pt-2.5 pb-4 px-3 pointer-events-none">
         <div className="max-w-md mx-auto flex items-center justify-between gap-2 pointer-events-auto">
-          <Link
+          <Link prefetch={false}
             href="/"
             className="flex items-center gap-1 bg-black/55 hover:bg-[#FF9900] hover:text-black text-white px-3 py-1 rounded-full text-xs font-black border border-white/15 backdrop-blur-md transition shrink-0"
           >
@@ -752,7 +752,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
             <span className="text-[#FF9900]">REELS</span>
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/history"
             className="bg-black/55 hover:bg-[#FF9900] hover:text-black text-white px-3 py-1 rounded-full text-xs font-bold border border-white/15 backdrop-blur-md transition shrink-0"
           >

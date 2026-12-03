@@ -77,15 +77,15 @@ export default function AgeGate() {
           <p>• By entering, you confirm that you are at least 18 years old and legally permitted to view adult material in your location.</p>
           <p>
             • You agree to our{' '}
-            <Link href="/terms" onClick={handleConfirm} className="text-[#FF9900] underline">
+            <Link prefetch={false} href="/terms" onClick={handleConfirm} className="text-[#FF9900] underline">
               Terms of Service
             </Link>
             ,{' '}
-            <Link href="/privacy" onClick={handleConfirm} className="text-[#FF9900] underline">
+            <Link prefetch={false} href="/privacy" onClick={handleConfirm} className="text-[#FF9900] underline">
               Privacy Policy
             </Link>
             , and{' '}
-            <Link href="/2257" onClick={handleConfirm} className="text-[#FF9900] underline">
+            <Link prefetch={false} href="/2257" onClick={handleConfirm} className="text-[#FF9900] underline">
               18 U.S.C. § 2257 Notice
             </Link>
             .
