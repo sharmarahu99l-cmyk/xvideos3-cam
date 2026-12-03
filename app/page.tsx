@@ -1,3 +1,4 @@
+import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
 import { buildHomepageCatalog, attachDailyHdThumbs } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
@@ -142,7 +143,7 @@ export default async function HomePage({
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:grid-cols-4 lg:grid-cols-5 gap-3">
               {categoryCards.map((cat) => (
                 <Link prefetch={false}
                   key={cat.slug}
@@ -155,7 +156,7 @@ export default async function HomePage({
                       alt={`${cat.name} Videos - HubTube`}
                       referrerPolicy="no-referrer"
                       loading="lazy"
-                      className="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-100 transition duration-300"
+                      className="w-full h-full object-cover opacity-100 group-hover:scale-105 group-hover:opacity-100 transition duration-300"
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
