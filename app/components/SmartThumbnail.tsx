@@ -1,8 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const zoomCache = new Map<string, number>();
+let activeScans = 0;
+const scanQueue: Array<() => void> = [];
+
+function pumpQueue() {
+  while (activeScans < 2 && scanQueue.length > 0) {
+    const next = scanQueue.shift();
+    if (next) next();
+  }
+}
 
 function readPersistedZoom(src: string): number | undefined {
   if (zoomCache.has(src)) return zoomCache.get(src);
@@ -28,8 +37,8 @@ function savePersistedZoom(src: string, val: number) {
 }
 
 function detectPillarboxZoom(img: HTMLImageElement): number {
-  const w = 80;
-  const h = 45;
+  const w = 64;
+  const h = 36;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -57,7 +66,7 @@ function detectPillarboxZoom(img: HTMLImageElement): number {
   while (rightBars < Math.floor(w * 0.42) && isBlackCol(w - 1 - rightBars)) rightBars++;
 
   const totalBlackCols = leftBars + rightBars;
-  if (totalBlackCols >= 6) {
+  if (totalBlackCols >= 5) {
     const activeFraction = Math.max(0.32, (w - totalBlackCols) / w);
     return Math.min(3.1, Number((1.03 / activeFraction).toFixed(2)));
   }
@@ -77,6 +86,7 @@ export default function SmartThumbnail({
   priority?: boolean;
 }) {
   const [zoom, setZoom] = useState<number>(() => readPersistedZoom(src) || 1);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     if (!src) return;
@@ -87,41 +97,79 @@ export default function SmartThumbnail({
     }
 
     let cancelled = false;
+    let observer: IntersectionObserver | null = null;
+    let delayTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      const probe = new Image();
-      probe.crossOrigin = 'anonymous';
-      probe.src = `/api/thumb-scan?url=${encodeURIComponent(src)}`;
-
-      probe.onload = () => {
-        if (cancelled) return;
-        try {
-          let computed = 1;
-          if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
-            const ratio = probe.naturalWidth / probe.naturalHeight;
-            if (ratio < 1.55) {
-              computed = Math.min(3.1, Number(((16 / 9) / ratio).toFixed(2)));
-            }
-          }
-          const barZoom = detectPillarboxZoom(probe);
-          const finalZoom = Math.max(computed, barZoom);
-          savePersistedZoom(src, finalZoom);
-          setZoom(finalZoom);
-        } catch {
-          savePersistedZoom(src, 1);
+    const enqueueScan = () => {
+      if (cancelled || zoomCache.has(src)) return;
+      scanQueue.push(() => {
+        if (cancelled || zoomCache.has(src)) {
+          pumpQueue();
+          return;
         }
-      };
-    }, priority ? 1800 : 1200);
+        activeScans++;
+        const probe = new Image();
+        probe.crossOrigin = 'anonymous';
+        probe.src = `/api/thumb-scan?url=${encodeURIComponent(src)}`;
+
+        const finish = (val: number) => {
+          activeScans = Math.max(0, activeScans - 1);
+          savePersistedZoom(src, val);
+          if (!cancelled) setZoom(val);
+          pumpQueue();
+        };
+
+        probe.onload = () => {
+          try {
+            let computed = 1;
+            if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+              const ratio = probe.naturalWidth / probe.naturalHeight;
+              if (ratio < 1.55) {
+                computed = Math.min(3.1, Number(((16 / 9) / ratio).toFixed(2)));
+              }
+            }
+            const barZoom = detectPillarboxZoom(probe);
+            finish(Math.max(computed, barZoom));
+          } catch {
+            finish(1);
+          }
+        };
+
+        probe.onerror = () => finish(1);
+      });
+      pumpQueue();
+    };
+
+    // Wait until after initial LCP/hydration window before scanning visible thumbnails
+    delayTimer = setTimeout(() => {
+      if (cancelled) return;
+      const el = imgRef.current;
+      if (!el || typeof IntersectionObserver === 'undefined') {
+        enqueueScan();
+        return;
+      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            enqueueScan();
+          }
+        },
+        { rootMargin: '150px' }
+      );
+      observer.observe(el);
+    }, 3200);
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      if (delayTimer) clearTimeout(delayTimer);
+      observer?.disconnect();
     };
-  }, [src, priority]);
+  }, [src]);
 
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}

@@ -22,7 +22,7 @@ export default function CategoryDirectory({
       {preExisting.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {preExisting.map((cat) => (
-            <Link
+            <Link prefetch={false}
               key={cat.slug}
               href={`/category/${cat.slug}`}
               className="group relative aspect-video w-full rounded-none overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"
@@ -63,7 +63,7 @@ export default function CategoryDirectory({
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
                 {group.items.map((cat) => (
-                  <Link
+                  <Link prefetch={false}
                     key={cat.slug}
                     href={`/category/${cat.slug}`}
                     className="group relative aspect-video w-full rounded-none overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"

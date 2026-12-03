@@ -21,7 +21,7 @@ export default function JuicyBanner(_props: JuicyBannerProps) {
   }, []);
 
   return (
-    <div className="w-full flex justify-center items-center my-4 overflow-x-auto">
+    <div className="w-full min-h-[250px] flex justify-center items-center my-4 overflow-hidden">
       <ins className="eas6a97888e2" data-zoneid="6118686" />
     </div>
   );

@@ -1,3 +1,4 @@
+import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
 import type { Metadata } from 'next';
 import AgeGate from './AgeGate';
@@ -45,9 +46,7 @@ export default function RootLayout({
         <meta name="rating" content="adult" />
         <meta name="google-adsense-account" content="ca-pub-2014909859491780" />
         <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a"></meta>
-           <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js" />
-        <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js" />
-      </head>
+           </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <script
           type="application/ld+json"
@@ -69,6 +68,7 @@ export default function RootLayout({
         <AgeGate />
         {children}
               <ExoGlobalAds />
+              <DeferredAdScripts />
       </body>
     </html>
   );

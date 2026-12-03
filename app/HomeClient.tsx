@@ -564,7 +564,7 @@ export default function HomeClient({
       className="flex justify-center items-center gap-2 flex-wrap my-6"
     >
       {page > 1 ? (
-        <Link
+        <Link prefetch={false}
           href={getPageHref(page - 1)}
           onClick={scrollTopNow}
           className="px-4 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black text-white rounded-full font-bold transition text-sm md:text-base"
@@ -579,7 +579,7 @@ export default function HomeClient({
 
       {pageWindow[0] > 1 && (
         <>
-          <Link
+          <Link prefetch={false}
             href={getPageHref(1)}
             onClick={scrollTopNow}
             className="px-4 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black text-white rounded-full font-bold transition text-sm md:text-base"
@@ -590,8 +590,8 @@ export default function HomeClient({
         </>
       )}
 
-      {pageWindow.map((p) => (
-        <Link
+      {pageWindow.map((p, idx) => (
+            <Link prefetch={false}
           key={p}
           href={getPageHref(p)}
           onClick={scrollTopNow}
@@ -611,7 +611,7 @@ export default function HomeClient({
           {pageWindow[pageWindow.length - 1] < MAX_PAGES - 1 && (
             <span className="px-1 text-gray-500 font-bold">…</span>
           )}
-          <Link
+          <Link prefetch={false}
             href={getPageHref(MAX_PAGES)}
             onClick={scrollTopNow}
             className="px-4 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black text-white rounded-full font-bold transition text-sm md:text-base"
@@ -622,7 +622,7 @@ export default function HomeClient({
       )}
 
       {page < MAX_PAGES ? (
-        <Link
+        <Link prefetch={false}
           href={getPageHref(page + 1)}
           onClick={scrollTopNow}
           className="px-4 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black text-white rounded-full font-bold transition text-sm md:text-base"
@@ -641,7 +641,7 @@ export default function HomeClient({
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] sticky top-0 z-50 p-3 border-b border-gray-800">
         <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto">
-          <Link href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="HubTube">
+          <Link prefetch={false} href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="HubTube">
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">H</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-white">UB</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">T</span>
@@ -727,7 +727,7 @@ export default function HomeClient({
             )}
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/reels"
             className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs md:text-sm px-3 py-2 rounded-full flex items-center gap-1 shrink-0 shadow-md transition"
           >
@@ -764,8 +764,8 @@ export default function HomeClient({
 
           {showVideoSub && (
             <div className="mt-2 px-6 space-y-3 pb-3">
-              {SIDEBAR_VIDEO_LINKS.map((item) => (
-                <Link
+              {SIDEBAR_VIDEO_LINKS.map((item, idx) => (
+            <Link prefetch={false}
                   key={item.slug}
                   href={`/category/${item.slug}`}
                   onClick={closeSidebar}
@@ -778,16 +778,16 @@ export default function HomeClient({
             </div>
           )}
 
-          <Link href="/category/desi" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🔥 DESI VIDEOS</Link>
-          <Link href="/reels" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-black flex items-center gap-3 border-b border-gray-700">🎬 REELS (SWIPE)</Link>
-          <Link href="/category/viral-desi-mms" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">⚡ VIRAL DESI MMS</Link>
-          <Link href="/category/4k" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">4K PORN</Link>
-          <Link href="/category/best-videos" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">BEST VIDEOS</Link>
-          <Link href="/categories" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ CATEGORIES</Link>
-          <Link href="/pornstars" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ PORNSTARS</Link>
-          <Link href="/history" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🕒 WATCH HISTORY</Link>
-          <Link href="/login" onClick={closeSidebar} className="px-6 py-4 text-white text-lg font-medium flex items-center gap-3 border-b border-gray-700 hover:text-[#FF9900]">🔑 SIGN IN</Link>
-          <Link href="/signup" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-bold flex items-center gap-3 border-b border-gray-700">✨ SIGN UP</Link>
+          <Link prefetch={false} href="/category/desi" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🔥 DESI VIDEOS</Link>
+          <Link prefetch={false} href="/reels" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-black flex items-center gap-3 border-b border-gray-700">🎬 REELS (SWIPE)</Link>
+          <Link prefetch={false} href="/category/viral-desi-mms" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">⚡ VIRAL DESI MMS</Link>
+          <Link prefetch={false} href="/category/4k" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">4K PORN</Link>
+          <Link prefetch={false} href="/category/best-videos" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">BEST VIDEOS</Link>
+          <Link prefetch={false} href="/categories" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ CATEGORIES</Link>
+          <Link prefetch={false} href="/pornstars" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">▶ PORNSTARS</Link>
+          <Link prefetch={false} href="/history" onClick={closeSidebar} className="px-6 py-4 text-yellow-400 text-lg font-medium flex items-center gap-3 border-b border-gray-700">🕒 WATCH HISTORY</Link>
+          <Link prefetch={false} href="/login" onClick={closeSidebar} className="px-6 py-4 text-white text-lg font-medium flex items-center gap-3 border-b border-gray-700 hover:text-[#FF9900]">🔑 SIGN IN</Link>
+          <Link prefetch={false} href="/signup" onClick={closeSidebar} className="px-6 py-4 text-[#FF9900] text-lg font-bold flex items-center gap-3 border-b border-gray-700">✨ SIGN UP</Link>
         </div>
       )}
 
@@ -799,7 +799,7 @@ export default function HomeClient({
               : `Trending Desi Videos, Viral MMS & HD Porn${page > 1 ? ` - Page ${page}` : ''}`}
           </h1>
           {(urlQuery || isSubListingRoute || page > 1) && (
-            <Link
+            <Link prefetch={false}
               href="/"
               onClick={scrollTopNow}
               className="text-sm bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full font-semibold transition"
@@ -829,7 +829,7 @@ export default function HomeClient({
                   Trending Reels
                 </h2>
               </div>
-              <Link
+              <Link prefetch={false}
                 href="/reels"
                 className="text-xs md:text-sm font-black text-[#FF9900] hover:underline"
               >
@@ -849,12 +849,12 @@ export default function HomeClient({
             ) : (
               <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
                 {reelStripVideos.map((v, idx) => (
-                  <Link
+                  <Link prefetch={false}
                     key={`reel-card-${v.id}-${reelOffset}-${idx}`}
                     href="/reels"
                     className="group relative w-36 sm:w-44 aspect-[9/16] shrink-0 rounded-none overflow-hidden bg-black border border-gray-800 hover:border-[#FF9900] transition snap-start shadow-lg"
                   >
-                    <SmartThumbnail src={v.default_thumb.src} alt={v.title} />
+                    <SmartThumbnail src={v.default_thumb.src} alt={v.title} priority={idx < 4} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
                     <span className="absolute top-2 left-2 bg-black/75 text-[#FF9900] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#FF9900]/40 uppercase">
                       🔥 {v._topic || 'REEL'}
@@ -874,7 +874,7 @@ export default function HomeClient({
           </section>
         )}
 
-        <div className="mt-6">
+        <div className="mt-6 min-h-[260px]">
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {[...Array(15)].map((_, i) => (
@@ -888,8 +888,8 @@ export default function HomeClient({
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                {videos.slice(0, 15).map((v) => (
-                  <Link key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
+                {videos.slice(0, 15).map((v, idx) => (
+            <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
                     <VideoCard video={v} />
                   </Link>
                 ))}
@@ -902,8 +902,8 @@ export default function HomeClient({
                     <JuicyBanner />
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                    {videos.slice(15).map((v) => (
-                      <Link key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
+                    {videos.slice(15).map((v, idx) => (
+            <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
                         <VideoCard video={v} />
                       </Link>
                     ))}
@@ -928,8 +928,8 @@ export default function HomeClient({
               Recently Watched
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-              {recentHistory.map((v) => (
-                <Link key={`hist-${v.id}`} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
+              {recentHistory.map((v, idx) => (
+            <Link prefetch={false} key={`hist-${v.id}`} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
                   <VideoCard video={v} />
                 </Link>
               ))}
@@ -951,8 +951,8 @@ export default function HomeClient({
             HubTube (indiansexvideo.tv) indexes thousands of new Desi videos, viral Desi MMS, Indian bhabhi, aunty, Pakistani MMS, and 4K 60fps videos updated every hour.
           </p>
           <div className="flex flex-wrap gap-2 mb-8">
-            {SEO_DESI_HUB_LINKS.map((term) => (
-              <Link
+            {SEO_DESI_HUB_LINKS.map((term, idx) => (
+            <Link prefetch={false}
                 key={term}
                 href={`/category/${toCategorySlug(term)}`}
                 onClick={scrollTopNow}
@@ -965,19 +965,19 @@ export default function HomeClient({
 
           <div className="pt-6 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-400">
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/terms" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/terms" className="hover:text-[#FF9900] transition">
                 Terms of Service
               </Link>
-              <Link href="/privacy" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/privacy" className="hover:text-[#FF9900] transition">
                 Privacy Policy
               </Link>
-              <Link href="/dmca" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/dmca" className="hover:text-[#FF9900] transition">
                 DMCA / Takedown
               </Link>
-              <Link href="/2257" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/2257" className="hover:text-[#FF9900] transition">
                 18 U.S.C. § 2257
               </Link>
-              <Link href="/api/feed.xml" className="hover:text-[#FF9900] transition">
+              <Link prefetch={false} href="/api/feed.xml" className="hover:text-[#FF9900] transition">
                 MRSS Feed
               </Link>
             </div>
