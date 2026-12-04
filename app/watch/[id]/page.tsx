@@ -41,39 +41,41 @@ async function fetchEpornerVideo(id: string): Promise<EpornerVideo | null> {
 
 function buildWatchSeo(video: EpornerVideo | null, id: string) {
   const rawTitle = (video?.title || '').trim();
-  const cleanTitle = (
-    rawTitle
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-      .replace(/@\w+/g, '')
-      .replace(/\s+/g, ' ')
-      .trim() || `HD Indian Video ${id}`
-  ).slice(0, 70);
+  const cleaned = rawTitle
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+    .replace(/@\w+/g, '')
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
+  const wordCount = cleaned.split(/\s+/).filter((w) => /[a-zA-Z]{2,}/.test(w)).length;
+  const isGenericOrEmpty =
+    !video ||
+    !cleaned ||
+    cleaned.length < 12 ||
+    wordCount < 2 ||
+    /^(watch\s+free\s+hd\s+video|free\s+hd\s+video|hd\s+video|indian\s+video|hd\s+indian\s+video|untitled|video\s*\d*|none|n\/a)$/i.test(cleaned) ||
+    /watch\s+free\s+hd\s+video/i.test(cleaned);
+
+  const isSpam =
+    /join\s+(channel|telegram)|vip\s+membership|dm\s+me|t\.me\/|whatsapp|paid\s+video/i.test(rawTitle);
+
+  const shouldIndex = !isGenericOrEmpty && !isSpam;
+  const cleanTitle = (shouldIndex ? cleaned : `Video ${id}`).slice(0, 70);
   const pageTitle = `${cleanTitle} | HubTube`;
+
   const rawDetails = (video?.description || video?.keywords || '')
     .replace(/@\w+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   const detailSnippet = rawDetails ? ` Tags: ${rawDetails.slice(0, 120)}.` : '';
   const durationLabel = video?.length_min ? ` (${video.length_min})` : '';
+  const metaDescription = shouldIndex
+    ? `Watch ${cleanTitle}${durationLabel} in HD on HubTube.${detailSnippet}`.trim()
+    : 'Watch HD video on HubTube.';
+  const thumbUrl = video?.default_thumb?.src || video?.thumbs?.[0]?.src || '';
 
-  const metaDescription =
-    `Watch ${cleanTitle}${durationLabel} in HD on HubTube.${detailSnippet}`.trim();
-
-  const thumbUrl =
-    video?.default_thumb?.src || video?.thumbs?.[0]?.src || '';
-
-  const isSpamOrMissing =
-    !video ||
-    !rawTitle ||
-    /join\s+(channel|telegram)|vip\s+membership|dm\s+me|t\.me\//i.test(rawTitle);
-
-  return {
-    cleanTitle,
-    pageTitle,
-    metaDescription,
-    thumbUrl,
-  };
+  return { cleanTitle, pageTitle, metaDescription, thumbUrl, shouldIndex };
 }
 
 function toIsoDuration(totalSeconds?: number): string | undefined {
@@ -102,11 +104,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const video = await fetchEpornerVideo(id);
-  const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
+  const { cleanTitle, pageTitle, metaDescription, thumbUrl, shouldIndex } = buildWatchSeo(video, id);
   const canonicalUrl = `https://indiansexvideo.tv/watch/${encodeURIComponent(id)}`;
 
   return {
-    robots: { index: false, follow: true },
+    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     title: {
       absolute: pageTitle,
     },
