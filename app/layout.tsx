@@ -81,8 +81,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphSchema) }}
         />
         <AgeGate />
+{children}
         <ExoHeaderNativeAd />
-        {children}
         <ExoGlobalAds />
         <DeferredAdScripts />
       </body>
