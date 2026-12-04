@@ -1,3 +1,4 @@
+import ExoHeaderNativeAd from './components/ExoHeaderNativeAd';
 import InstantProgressBar from './components/InstantProgressBar';
 import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
@@ -80,6 +81,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphSchema) }}
         />
         <AgeGate />
+        <ExoHeaderNativeAd />
         {children}
         <ExoGlobalAds />
         <DeferredAdScripts />
