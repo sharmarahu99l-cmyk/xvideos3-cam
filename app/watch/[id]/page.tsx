@@ -144,7 +144,7 @@ export default async function WatchPage({
   const relatedPage = Math.max(1, Number(sp?.page) || 1);
 
   const video = await fetchEpornerVideo(id);
-  const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
+  const { cleanTitle, pageTitle, metaDescription, thumbUrl, isSpamOrMissing } = buildWatchSeo(video, id);
 
   const similarVideos: FeedVideo[] = await getSimilarIndianVideos(
     cleanTitle,

@@ -38,6 +38,9 @@ export async function generateMetadata({
   if (isInvalidCategoryRequest(slug, page)) {
     return { title: 'Not Found', robots: { index: false, follow: false } };
   }
+  if (isInvalidCategoryRequest(slug, page)) {
+    return { title: 'Not Found', robots: { index: false, follow: false } };
+  }
   const label = fromCategorySlug(slug);
   const seo = formatCategorySeo(label);
   const pageSuffix = page > 1 ? ` (Page ${page})` : '';
@@ -75,7 +78,9 @@ export default async function CategoryPage({
     label === '18+' ? 'indian 18' : label.replace(/\s*18\+/g, '').trim() || 'indian';
 
   if (isInvalidCategoryRequest(slug, page)) notFound();
+  if (isInvalidCategoryRequest(slug, page)) notFound();
   const videos = await searchUnifiedVideos(queryTerm, page, 30, '');
+  if (!videos || videos.length === 0) notFound();
   if (!videos || videos.length === 0) notFound();
 
   const breadcrumbLd = {
