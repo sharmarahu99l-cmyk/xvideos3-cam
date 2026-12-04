@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../VideoCard';
-import JuicyBanner from '../JuicyBanner';
 import { searchUnifiedVideos } from '../../lib/keywordFeed';
 import { SEO_DESI_HUB_LINKS, toCategorySlug } from '../lib/seoData';
 
@@ -151,10 +150,7 @@ export default async function ViralDesiMmsPage({
             </div>
           </div>
         </section>
-
-        <JuicyBanner />
-
-        {/* Live Viral Desi MMS Video Grid */}
+{/* Live Viral Desi MMS Video Grid */}
         <section aria-label="Viral Desi MMS Videos" className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg sm:text-xl font-black text-[#FF9900]">
@@ -195,8 +191,7 @@ export default async function ViralDesiMmsPage({
 
         {/* Bottom Banner */}
         <div className="mt-8">
-          <JuicyBanner adzone={1133788} width={308} height={286} />
-        </div>
+</div>
 
         {/* Clean Editorial & Internal Linking Footer */}
         <footer className="mt-12 pt-8 border-t border-gray-800">

@@ -1,8 +1,9 @@
+import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
+import SiteFooter from '../../components/SiteFooter';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
-import JuicyBanner from '../../JuicyBanner';
 import { searchUnifiedVideos } from '../../../lib/keywordFeed';
 import {
   HOMEPAGE_CATEGORIES,
@@ -156,12 +157,9 @@ export default async function CategoryPage({
             {seo.metaDescription}
           </p>
         </div>
-
-        <JuicyBanner />
-
-        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+<div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
           {videos.map((video) => (
-            <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
+            <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} data-video-title={video.title || ''} data-video-keywords={video.keywords || ''} className="block">
               <VideoCard video={video as never} />
             </Link>
           ))}
@@ -186,34 +184,8 @@ export default async function CategoryPage({
             Next →
           </Link>
         </div>
-
-        <section className="mt-12 pt-8 border-t border-gray-800">
-          <h2 className="text-lg font-black text-[#FF9900] mb-3">Related Categories</h2>
-          <div className="flex flex-wrap gap-2 mb-6">
-            {HOMEPAGE_CATEGORIES.map((cat) => (
-              <Link prefetch={false}
-                key={cat}
-                href={`/category/${toCategorySlug(cat)}`}
-                className="text-xs bg-[#161616] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1.5 rounded-full border border-gray-800 transition"
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-
-          <h2 className="text-lg font-black text-[#FF9900] mb-3">Narrow Your Search</h2>
-          <div className="flex flex-wrap gap-2">
-            {NARROW_SEARCH_TERMS.map((term) => (
-              <Link prefetch={false}
-                key={term}
-                href={`/?q=${encodeURIComponent(term)}`}
-                className="text-xs bg-[#141414] hover:bg-[#FF9900] hover:text-black text-gray-400 px-3 py-1.5 rounded-full border border-gray-800 transition"
-              >
-                {term}
-              </Link>
-            ))}
-          </div>
-        </section>
+        <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} contextSeed={slug} />
+        <SiteFooter />
       </main>
     </div>
   );

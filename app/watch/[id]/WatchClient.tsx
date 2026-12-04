@@ -6,7 +6,6 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
-import JuicyBanner from '../../JuicyBanner';
 import HubTubePlayer from './HubTubePlayer';
 import {
   recordWatchedVideo,
@@ -502,8 +501,6 @@ export default function WatchClient({
           title={video?.title}
           poster={video?.default_thumb?.src}
         />
-
-        <JuicyBanner />
 <div className="mt-6 bg-[#111] p-6 rounded-none border border-gray-800">
           <h1 className="text-white text-2xl md:text-3xl font-black mb-2 leading-snug">
             {video?.title || 'HD Desi & Viral Video Stream'}
@@ -545,10 +542,7 @@ export default function WatchClient({
             </div>
           )}
         </div>
-
-        <JuicyBanner adzone={1133788} width={308} height={286} />
-
-        <section id="similar-videos-section" className="mt-10">
+<section id="similar-videos-section" className="mt-10">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="text-[#FF9900] text-xl md:text-2xl font-black">
               Similar Videos
@@ -604,8 +598,7 @@ export default function WatchClient({
               {related.length > 15 && (
                 <>
                   <div className="my-8">
-                    <JuicyBanner />
-                  </div>
+</div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                     {related.slice(15).map((v) => (
                       <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
@@ -639,8 +632,7 @@ export default function WatchClient({
         </div>
 
         <div className="mt-10">
-          <JuicyBanner adzone={1133788} width={308} height={286} />
-        </div>
+</div>
 
         {/* SEO Category Hub + Compliance Footer */}
         <footer className="mt-12 pt-8 border-t border-gray-800">

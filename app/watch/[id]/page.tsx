@@ -1,12 +1,14 @@
+import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
+import SiteFooter from '../../components/SiteFooter';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
-import ExoBanner from '../../ExoBanner';
-import JuicyBanner from '../../JuicyBanner';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
 import { getSimilarIndianVideos, type FeedVideo } from '../../../lib/smartFeed';
 
 export const revalidate = 3600;
+const WATCH_NARROW_TERMS = ['indian', 'desi mms', 'bhabhi', 'telugu', 'amateur', 'homemade', 'couple', 'punjabi', 'tamil', 'mallu'];
+
 
 interface EpornerVideo {
   id: string;
@@ -227,9 +229,7 @@ export default async function WatchPage({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <JuicyBanner />
-
-        <section className="mt-5">
+<section className="mt-5">
           <div className="w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
             <VastPreRollPlayer embedUrl={embedUrl} title={pageTitle} poster={thumbUrl} />
           </div>
@@ -305,6 +305,8 @@ export default async function WatchPage({
             </Link>
           </div>
         </section>
+        <AdaptiveNarrowSearch defaultTerms={WATCH_NARROW_TERMS} page={relatedPage} contextSeed={id} />
+        <SiteFooter />
       </main>
     </div>
   );

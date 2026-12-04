@@ -1,10 +1,11 @@
+import AdaptiveNarrowSearch from './components/AdaptiveNarrowSearch';
+import SiteFooter from './components/SiteFooter';
 import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
 import { buildHomepageCatalog } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
-import JuicyBanner from './JuicyBanner';
 import { searchUnifiedVideos } from '../lib/keywordFeed';
 import { searchSmartIndianVideos, type FeedVideo } from '../lib/smartFeed';
 import {
@@ -148,9 +149,7 @@ export default async function HomePage({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <JuicyBanner />
-
-        {/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
+{/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-6">
             <div className="flex items-center justify-between mb-3">
@@ -188,6 +187,7 @@ export default async function HomePage({
         )}
 
         {/* 2. Category Navigation Tabs & "View All Categories ▼" Directly Above Today's Selection */}
+        {!activeQuery && page === 1 && (
         <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
           <div className="flex flex-wrap gap-2">
             {ALL_CATEGORIES.map((cat) => (
@@ -203,6 +203,7 @@ export default async function HomePage({
           </div>
           <CategoryDirectory preExisting={[]} groupedSections={groupedSections} />
         </section>
+        )}
 
         {/* 3. Today's Selection / Smart Search Feed */}
         <section aria-label="Today's Selection" className="mt-8">
@@ -219,7 +220,7 @@ export default async function HomePage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {todaysVideos.map((video) => (
-              <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
+              <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} data-video-title={video.title || ''} data-video-keywords={video.keywords || ''} className="block">
                 <VideoCard video={video as never} />
               </Link>
             ))}
@@ -248,36 +249,9 @@ export default async function HomePage({
           </div>
         </section>
 
-        {/* 4. Narrow Your Search */}
-        <section aria-label="Narrow Your Search" className="mt-8 bg-[#111] border border-gray-800 rounded-2xl p-5">
-          <h2 className="text-base sm:text-lg font-black text-[#FF9900] mb-3">
-            Narrow Your Search
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {NARROW_SEARCH_TERMS.map((term) => (
-              <Link
-                prefetch={false}
-                key={term}
-                href={`/?q=${encodeURIComponent(term)}`}
-                className="text-xs bg-[#181818] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1.5 rounded-full border border-gray-800 transition"
-              >
-                {term}
-              </Link>
-            ))}
-          </div>
-        </section>
+        <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} activeQuery={activeQuery} contextSeed="home" />
 
-        <footer className="mt-10 pt-6 border-t border-gray-800 text-xs text-gray-400 flex flex-wrap items-center justify-between gap-4">
-          <p>
-            <strong>HubTube</strong> — Curated HD Indian &amp; Desi videos, amateur clips, and viral Desi MMS.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link prefetch={false} href="/terms" className="hover:text-[#FF9900]">Terms</Link>
-            <Link prefetch={false} href="/privacy" className="hover:text-[#FF9900]">Privacy</Link>
-            <Link prefetch={false} href="/dmca" className="hover:text-[#FF9900]">DMCA</Link>
-            <Link prefetch={false} href="/2257" className="hover:text-[#FF9900]">18 U.S.C. § 2257</Link>
-          </div>
-        </footer>
+        <SiteFooter />
       </main>
     </div>
   );

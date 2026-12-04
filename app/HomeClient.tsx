@@ -1,13 +1,10 @@
 'use client';
 import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
-import ExoNativeAd from './ExoNativeAd';
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
-import ExoBanner from './ExoBanner';
-import JuicyBanner from './JuicyBanner';
 import {
   StoredVideo,
   trackUserInterest,
@@ -810,7 +807,6 @@ export default function HomeClient({
         </div>
 
         {/* Top Banner Ad */}
-        <JuicyBanner />
 {/* Homepage Reels Shelf — Brand-New Randomized Pool on Every Refresh, Rotates Every 2s */}
         {isMainHomepage && (
           <section
@@ -899,8 +895,7 @@ export default function HomeClient({
                 <>
                   {/* Mid-Grid Banner Ad */}
                   <div className="my-8">
-                    <JuicyBanner />
-                  </div>
+</div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                     {videos.slice(15).map((v, idx) => (
             <Link prefetch={false} key={v.id} href={`/watch/${v.id}`} onClick={scrollTopNow} className="block">
@@ -920,9 +915,7 @@ export default function HomeClient({
         </div>
 
         {/* Post-Pagination Ad */}
-        <JuicyBanner adzone={1133788} width={308} height={286} />
-
-        {!loading && recentHistory.length > 0 && (
+{!loading && recentHistory.length > 0 && (
           <section className="mt-12 pt-8 border-t border-gray-800">
             <h2 className="text-2xl font-black text-[#FF9900] mb-6">
               Recently Watched
@@ -939,8 +932,7 @@ export default function HomeClient({
 
         {/* Pre-Footer Banner Ad */}
         <div className="mt-10">
-          <JuicyBanner />
-        </div>
+</div>
 
         {/* SEO Category Hub + Compliance Footer */}
         <footer className="mt-12 pt-8 border-t border-gray-800">
@@ -987,7 +979,6 @@ export default function HomeClient({
           </div>
         </footer>
       </div>
-            <ExoNativeAd />
     </div>
   );
 }
