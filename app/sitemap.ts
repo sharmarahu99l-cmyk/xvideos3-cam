@@ -1,22 +1,33 @@
 import type { MetadataRoute } from 'next';
-import { getAllCatalogCategories } from '../lib/categoryThumbs';
+import { ALL_CATEGORIES, toCategorySlug } from './lib/seoData';
+
+const BASE_URL = 'https://indiansexvideo.tv';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://indiansexvideo.tv';
   const now = new Date();
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'hourly', priority: 1.0 },
-    { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/reels`, lastModified: now, changeFrequency: 'hourly', priority: 0.8 },
+  const corePages: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${BASE_URL}/categories`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${BASE_URL}/viral-desi-mms`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE_URL}/reels`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${BASE_URL}/pornstars`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = getAllCatalogCategories().map((cat) => ({
-    url: `${baseUrl}/category/${cat.slug}`,
-    lastModified: now,
-    changeFrequency: 'daily',
-    priority: 0.8,
-  }));
+  const seen = new Set<string>();
+  const categoryPages: MetadataRoute.Sitemap = [];
 
-  return [...staticRoutes, ...categoryRoutes];
+  for (const cat of ALL_CATEGORIES) {
+    const slug = toCategorySlug(cat);
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    categoryPages.push({
+      url: `${BASE_URL}/category/${slug}`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.8,
+    });
+  }
+
+  return [...corePages, ...categoryPages];
 }
