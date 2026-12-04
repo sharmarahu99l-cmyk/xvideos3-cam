@@ -43,7 +43,7 @@ export default function RootLayout({
         '@type': 'WebSite',
         '@id': 'https://indiansexvideo.tv/#website',
         name: 'HubTube',
-        alternateName: ['HubTube TV', 'indiansexvideo.tv'],
+        alternateName: ['HubTube TV', 'HubTube Desi'],
         url: 'https://indiansexvideo.tv/',
         publisher: { '@id': 'https://indiansexvideo.tv/#organization' },
         potentialAction: {

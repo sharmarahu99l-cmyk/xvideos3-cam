@@ -24,19 +24,19 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: 'Bingbot',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history'],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
         crawlDelay: 2,
       },
       {
         userAgent: 'YandexBot',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history'],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
         crawlDelay: 2,
       },
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history'],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
       },
     ],
     sitemap: [
