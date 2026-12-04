@@ -157,7 +157,7 @@ export default function VideoCard({ video }: { video: VideoCardData }) {
         setFrameIdx(0);
         setImgSrc(primary);
       }}
-      className="group bg-[#141414] rounded-none overflow-hidden border border-gray-800/80 hover:border-[#FF9900] transition duration-200 shadow-lg"
+      className="active:opacity-75 active:scale-[0.99] group bg-[#141414] rounded-none overflow-hidden border border-gray-800/80 hover:border-[#FF9900] transition duration-200 shadow-lg"
     >
       <div className="relative w-full aspect-video bg-black overflow-hidden">
         <SmartThumbnail src={imgSrc} alt={video.title} />

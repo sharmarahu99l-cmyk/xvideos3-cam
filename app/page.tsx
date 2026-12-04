@@ -229,9 +229,9 @@ export default async function HomePage({
           <div className="mt-8 flex justify-center items-center gap-3">
             {page > 1 && (
               <Link
-                prefetch={false}
+                prefetch={true}
                 href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page - 1}`}
-                className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+                className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
                 ← Prev
               </Link>
@@ -240,9 +240,9 @@ export default async function HomePage({
               Page {page}
             </span>
             <Link
-              prefetch={false}
+              prefetch={true}
               href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page + 1}`}
-              className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+              className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >
               Next →
             </Link>

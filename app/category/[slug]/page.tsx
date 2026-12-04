@@ -167,9 +167,9 @@ export default async function CategoryPage({
 
         <div className="mt-10 flex justify-center items-center gap-3">
           {page > 1 && (
-            <Link prefetch={false}
+            <Link prefetch={true}
               href={page === 2 ? `/category/${slug}` : `/category/${slug}?page=${page - 1}`}
-              className="px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
+              className="active:scale-95 px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
             >
               ← Prev
             </Link>
@@ -177,9 +177,9 @@ export default async function CategoryPage({
           <span className="px-4 py-2 bg-[#161616] rounded-full text-sm font-bold text-[#FF9900]">
             Page {page}
           </span>
-          <Link prefetch={false}
+          <Link prefetch={true}
             href={`/category/${slug}?page=${page + 1}`}
-            className="px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
+            className="active:scale-95 px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
           >
             Next →
           </Link>

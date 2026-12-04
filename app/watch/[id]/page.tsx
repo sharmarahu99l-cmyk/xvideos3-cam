@@ -287,9 +287,9 @@ export default async function WatchPage({
 
           <div className="mt-8 flex justify-center items-center gap-3">
             {relatedPage > 1 && (
-              <Link prefetch={false}
+              <Link prefetch={true}
                 href={`/watch/${encodeURIComponent(id)}?page=${relatedPage - 1}`}
-                className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+                className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
                 ← Prev
               </Link>
@@ -297,9 +297,9 @@ export default async function WatchPage({
             <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
               Page {relatedPage}
             </span>
-            <Link prefetch={false}
+            <Link prefetch={true}
               href={`/watch/${encodeURIComponent(id)}?page=${relatedPage + 1}`}
-              className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
+              className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >
               Next →
             </Link>

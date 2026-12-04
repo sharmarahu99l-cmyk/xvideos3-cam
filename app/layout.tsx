@@ -1,3 +1,4 @@
+import InstantProgressBar from './components/InstantProgressBar';
 import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
 import type { Metadata } from 'next';
@@ -73,6 +74,7 @@ export default function RootLayout({
         <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a" />
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
+        <InstantProgressBar />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphSchema) }}
