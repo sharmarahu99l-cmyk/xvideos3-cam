@@ -39,12 +39,21 @@ export default function ExoNativeAd({
 
   return (
     <div
+      id={`exo-slot-${position}`}
       data-exo-slot={position}
-      className={`exo-centered-slot w-full max-w-[1360px] mx-auto flex justify-center items-center ${spacingClass}`}
+      className={`exo-centered-slot block w-full max-w-[1360px] mx-auto text-center ${spacingClass}`}
     >
-      <div className="w-full flex justify-center items-center">
-        <ins className="eas6a97888e20" data-zoneid="6118696" />
-      </div>
+      <ins
+        className="eas6a97888e20"
+        data-zoneid="6118696"
+        style={{
+          display: 'block',
+          width: '100%',
+          maxWidth: '100%',
+          margin: '0 auto',
+          textAlign: 'center',
+        }}
+      />
     </div>
   );
 }

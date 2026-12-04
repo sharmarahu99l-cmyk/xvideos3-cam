@@ -25,12 +25,93 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.exo-centered-slot .exo-native-widget {
+/* === ExoClick Centered Slot Overrides === */
+#exo-slot-top#exo-slot-top,
+#exo-slot-bottom#exo-slot-bottom {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1360px !important;
   margin-left: auto !important;
   margin-right: auto !important;
+  clear: both !important;
 }
 
-.exo-centered-slot .exo-native-widget-outer-container {
+#exo-slot-top#exo-slot-top ins.eas6a97888e20,
+#exo-slot-bottom#exo-slot-bottom ins.eas6a97888e20,
+#exo-slot-top#exo-slot-top [id^="exo-native-widget-"],
+#exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"],
+#exo-slot-top#exo-slot-top .exo-native-widget,
+#exo-slot-bottom#exo-slot-bottom .exo-native-widget {
+  display: block !important;
+  position: relative !important;
+  float: none !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+#exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+#exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+#exo-slot-top#exo-slot-top .exo-native-widget-outer-container,
+#exo-slot-bottom#exo-slot-bottom .exo-native-widget-outer-container {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
   justify-content: center !important;
   justify-content: safe center !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding: 6px 12px !important;
+  left: auto !important;
+  right: auto !important;
+  float: none !important;
+  transform: none !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  box-sizing: border-box !important;
+}
+
+#exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-item-container,
+#exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-item-container,
+#exo-slot-top#exo-slot-top .exo-native-widget-item-container,
+#exo-slot-bottom#exo-slot-bottom .exo-native-widget-item-container {
+  flex: 0 0 116px !important;
+  width: 116px !important;
+  min-width: 116px !important;
+  max-width: 116px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+@media (min-width: 768px) {
+  #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+  #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+  #exo-slot-top#exo-slot-top .exo-native-widget-outer-container,
+  #exo-slot-bottom#exo-slot-bottom .exo-native-widget-outer-container {
+    gap: 20px !important;
+  }
+
+  #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-item-container,
+  #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-item-container,
+  #exo-slot-top#exo-slot-top .exo-native-widget-item-container,
+  #exo-slot-bottom#exo-slot-bottom .exo-native-widget-item-container {
+    flex: 0 0 136px !important;
+    width: 136px !important;
+    min-width: 136px !important;
+    max-width: 136px !important;
+  }
 }
