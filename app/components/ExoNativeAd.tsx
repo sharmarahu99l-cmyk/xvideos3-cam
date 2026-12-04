@@ -8,7 +8,11 @@ declare global {
   }
 }
 
-export default function ExoHeaderNativeAd() {
+export default function ExoNativeAd({
+  position = 'top',
+}: {
+  position?: 'top' | 'bottom';
+}) {
   const pushedRef = useRef(false);
 
   useEffect(() => {
@@ -28,9 +32,19 @@ export default function ExoHeaderNativeAd() {
     window.AdProvider.push({ serve: {} });
   }, []);
 
+  const spacingClass =
+    position === 'top'
+      ? 'mt-3 mb-3 px-2 sm:px-4'
+      : 'mt-8 mb-2 px-2 sm:px-4';
+
   return (
-    <div className="w-full max-w-[1360px] mx-auto px-2 sm:px-4 pt-4 pb-8">
-      <ins className="eas6a97888e20" data-zoneid="6118696" />
+    <div
+      data-exo-slot={position}
+      className={`exo-centered-slot w-full max-w-[1360px] mx-auto flex justify-center items-center ${spacingClass}`}
+    >
+      <div className="w-full flex justify-center items-center">
+        <ins className="eas6a97888e20" data-zoneid="6118696" />
+      </div>
     </div>
   );
 }

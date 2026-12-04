@@ -1,8 +1,11 @@
+import ExoNativeAd from './ExoNativeAd';
 import Link from 'next/link';
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-10 pt-6 pb-8 border-t border-gray-800 text-xs text-gray-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <>
+      <ExoNativeAd position="bottom" />
+      <footer className="mt-10 pt-6 pb-8 border-t border-gray-800 text-xs text-gray-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div className="space-y-1 max-w-2xl">
         <p>
           <strong className="text-gray-200">HubTube</strong> — Curated HD Indian &amp; Desi videos, amateur clips, and viral Desi MMS.
@@ -26,5 +29,6 @@ export default function SiteFooter() {
         </Link>
       </nav>
     </footer>
+    </>
   );
 }

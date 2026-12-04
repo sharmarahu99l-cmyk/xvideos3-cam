@@ -1,4 +1,3 @@
-import ExoHeaderNativeAd from './components/ExoHeaderNativeAd';
 import InstantProgressBar from './components/InstantProgressBar';
 import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
@@ -82,8 +81,7 @@ export default function RootLayout({
         />
         <AgeGate />
 {children}
-        <ExoHeaderNativeAd />
-        <ExoGlobalAds />
+<ExoGlobalAds />
         <DeferredAdScripts />
       </body>
     </html>

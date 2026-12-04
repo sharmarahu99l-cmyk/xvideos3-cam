@@ -1,3 +1,4 @@
+import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
 import SiteFooter from '../../components/SiteFooter';
 import { notFound } from 'next/navigation';
@@ -139,6 +140,7 @@ export default async function CategoryPage({
           </div>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-3 flex items-center gap-2">

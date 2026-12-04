@@ -1,3 +1,4 @@
+import ExoNativeAd from '../../components/ExoNativeAd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -142,6 +143,7 @@ export default async function ReelsTopicPage({
           {cfg.intro}
         </p>
       </header>
+        <ExoNativeAd position="top" />
 
       <section aria-label={cfg.h1}>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">

@@ -1,4 +1,5 @@
 'use client';
+import ExoNativeAd from '../components/ExoNativeAd';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -76,6 +77,7 @@ export default function SignupPage() {
           </Link>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md bg-[#141414] border border-gray-800 rounded-2xl p-8 shadow-2xl">

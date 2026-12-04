@@ -1,4 +1,5 @@
 'use client';
+import ExoNativeAd from '../components/ExoNativeAd';
 
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -94,6 +95,7 @@ export default function HistoryPage() {
           </div>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-10">
         {loading ? (

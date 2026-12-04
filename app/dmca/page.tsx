@@ -1,3 +1,4 @@
+import ExoNativeAd from '../components/ExoNativeAd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -23,6 +24,7 @@ export default function DmcaPage() {
           </Link>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-4xl mx-auto px-4 py-10 space-y-6 text-sm leading-relaxed text-gray-300">
         <h1 className="text-3xl font-black text-[#FF9900]">DMCA &amp; Content Removal Notice</h1>

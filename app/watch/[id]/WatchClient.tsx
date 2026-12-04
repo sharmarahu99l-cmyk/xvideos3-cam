@@ -1,7 +1,6 @@
 'use client';
 import SmartThumbnail from '../../components/SmartThumbnail';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
-import ExoNativeAd from '../../ExoNativeAd';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -679,7 +678,6 @@ export default function WatchClient({
           </div>
         </footer>
       </div>
-            <ExoNativeAd />
-    </div>
+</div>
   );
 }

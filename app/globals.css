@@ -24,3 +24,13 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.exo-centered-slot .exo-native-widget {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.exo-centered-slot .exo-native-widget-outer-container {
+  justify-content: center !important;
+  justify-content: safe center !important;
+}

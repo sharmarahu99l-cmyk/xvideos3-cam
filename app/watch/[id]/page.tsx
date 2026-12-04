@@ -1,3 +1,4 @@
+import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
 import SiteFooter from '../../components/SiteFooter';
 import type { Metadata } from 'next';
@@ -227,6 +228,7 @@ export default async function WatchPage({
           </nav>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
 <section className="mt-5">

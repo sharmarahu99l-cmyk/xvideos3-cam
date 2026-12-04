@@ -1,3 +1,4 @@
+import ExoNativeAd from '../components/ExoNativeAd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../VideoCard';
@@ -108,6 +109,7 @@ export default async function ViralDesiMmsPage({
           </nav>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Breadcrumb */}

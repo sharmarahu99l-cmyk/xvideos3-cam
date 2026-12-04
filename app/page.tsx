@@ -1,3 +1,4 @@
+import ExoNativeAd from './components/ExoNativeAd';
 import AdaptiveNarrowSearch from './components/AdaptiveNarrowSearch';
 import SiteFooter from './components/SiteFooter';
 import SmartThumbnail from './components/SmartThumbnail';
@@ -147,6 +148,7 @@ export default async function HomePage({
           </nav>
         </div>
       </header>
+        <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
 {/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
