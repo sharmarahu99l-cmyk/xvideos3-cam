@@ -24,24 +24,25 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: 'Bingbot',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?sort='],
         crawlDelay: 2,
       },
       {
         userAgent: 'YandexBot',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?sort='],
         crawlDelay: 2,
       },
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?page=', '/*?sort='],
+        disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?sort='],
       },
     ],
     sitemap: [
-      'https://indiansexvideo.tv/sitemap.xml',
-      'https://indiansexvideo.tv/video-sitemap.xml',
-    ],
+      "https://indiansexvideo.tv/sitemap.xml",
+      "https://indiansexvideo.tv/video-sitemap.xml",
+      "https://indiansexvideo.tv/sitemap-index.xml"
+],
   };
 }
