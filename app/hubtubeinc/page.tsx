@@ -6,28 +6,12 @@ import { NARROW_SEARCH_TERMS } from '../lib/seoData';
 
 export const revalidate = 3600;
 
+const PAGE_URL = 'https://indiansexvideo.tv/hubtubeinc';
+const BLOGGER_URL = 'https://hubtubeinc.blogspot.com/';
 const BLOGGER_FEED_URL =
   'https://hubtubeinc.blogspot.com/feeds/posts/default?alt=json&max-results=25';
-
-export const metadata: Metadata = {
-  title: 'HubTube Inc Blog (hubtubeinc.blogspot.com) | HubTube',
-  description:
-    'View posts and featured collections from HubTube Inc (hubtubeinc.blogspot.com / Live Story) directly on HubTube (indiansexvideo.tv).',
-  keywords: [
-    'hubtubeinc',
-    'hubtubeinc.blogspot.com',
-    'HubTube Inc',
-    'HubTube Live Story',
-    'HubTube blog',
-  ],
-  alternates: {
-    canonical: 'https://indiansexvideo.tv/hubtubeinc',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+const DEFAULT_OG_IMAGE =
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXh_WJ-mQ2Ye4OLHOoQr7gFKXZDj_vxkDhNZ5ADbEa43yiJHqxire0_hBrcGmO5OZe8NrF7i9lT4n1urlTipTAquHUTSSWG07jdoOuhJC0YCHvmR1HJX0vo5tDi1_svV9JM0dceHbitu1ay41LuUCcrG6j75DMOo7JtY_us4_Ll9GXU84UZhsT87v1wY9x/w640-h394/1.PNG';
 
 interface BloggerTextField {
   $t?: string;
@@ -38,6 +22,10 @@ interface BloggerLink {
   href?: string;
 }
 
+interface BloggerCategory {
+  term?: string;
+}
+
 interface BloggerEntry {
   id?: BloggerTextField;
   title?: BloggerTextField;
@@ -45,6 +33,8 @@ interface BloggerEntry {
   updated?: BloggerTextField;
   content?: BloggerTextField;
   link?: BloggerLink[];
+  category?: BloggerCategory[];
+  'media$thumbnail'?: { url?: string };
 }
 
 interface BloggerFeedResponse {
@@ -57,22 +47,38 @@ interface CleanPost {
   id: string;
   title: string;
   published: string;
+  updated: string;
   originalUrl: string;
+  thumbnail: string;
+  labels: string[];
+  sectionTitles: string[];
   html: string;
 }
+
+const DEFAULT_FEATURED_TITLES = [
+  'Slut Wife. No Limits',
+  "My friend's stepmother part 2 - DVD",
+  'MOMS GONE WILD Vol.3',
+  'FULL VIDEO - Stay At Home Stepmom LOVES Dominating her Horny Stepson - Kaci Kennedy',
+];
 
 const FALLBACK_POSTS: CleanPost[] = [
   {
     id: 'post-4331138396047643800',
     title: 'HubTube Inc — Featured Video Collection',
     published: '2026-02-01',
-    originalUrl: 'https://hubtubeinc.blogspot.com/2026/02/free-porn-videos-and-exclusive-xxx.html',
+    updated: '2026-02-01',
+    originalUrl:
+      'https://hubtubeinc.blogspot.com/2026/02/free-porn-videos-and-exclusive-xxx.html',
+    thumbnail: DEFAULT_OG_IMAGE,
+    labels: ['HubTube', 'HubTube Inc', 'Live Story', 'Featured Videos'],
+    sectionTitles: DEFAULT_FEATURED_TITLES,
     html: `
       <div class="space-y-8 text-center">
         <div>
           <h3 class="text-xl font-bold text-white mb-3">Slut Wife. No Limits</h3>
           <a href="https://www.effectivegatecpm.com/jav6897nv?key=af9e09a9039109fc3d3d8ccc5f9319af" target="_blank" rel="noopener noreferrer nofollow">
-            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXh_WJ-mQ2Ye4OLHOoQr7gFKXZDj_vxkDhNZ5ADbEa43yiJHqxire0_hBrcGmO5OZe8NrF7i9lT4n1urlTipTAquHUTSSWG07jdoOuhJC0YCHvmR1HJX0vo5tDi1_svV9JM0dceHbitu1ay41LuUCcrG6j75DMOo7JtY_us4_Ll9GXU84UZhsT87v1wY9x/w640-h394/1.PNG" alt="Slut Wife. No Limits" width="640" height="394" />
+            <img src="${DEFAULT_OG_IMAGE}" alt="Slut Wife. No Limits" width="640" height="394" />
           </a>
         </div>
         <div>
@@ -98,10 +104,42 @@ const FALLBACK_POSTS: CleanPost[] = [
   },
 ];
 
+function stripTags(input: string): string {
+  return input
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractSectionTitles(rawHtml: string): string[] {
+  const found = new Set<string>();
+  const headingMatches = rawHtml.matchAll(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi);
+  for (const m of headingMatches) {
+    const text = stripTags(m[1] || '');
+    if (text.length >= 4 && !/xhamster/i.test(text)) found.add(text);
+  }
+  const boldSpanMatches = rawHtml.matchAll(
+    /<span[^>]*font-weight:\s*(?:700|bold)[^>]*>([\s\S]*?)<\/span>/gi
+  );
+  for (const m of boldSpanMatches) {
+    const text = stripTags(m[1] || '');
+    if (text.length >= 4 && !/xhamster/i.test(text)) found.add(text);
+  }
+  return found.size > 0 ? Array.from(found) : DEFAULT_FEATURED_TITLES;
+}
+
 function cleanBloggerHtml(rawHtml: string): string {
   return rawHtml
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+    .replace(
+      /<h1\b[^>]*>([\s\S]*?)<\/h1>/gi,
+      '<h3 class="text-xl font-bold text-white my-3">$1</h3>'
+    )
     .replace(/background-color:\s*whitesmoke;?/gi, 'background-color: transparent;')
     .replace(/background:\s*rgb\(245,\s*245,\s*245\);?/gi, 'background: transparent;')
     .replace(/color:\s*#303030;?/gi, 'color: #f3f4f6;')
@@ -133,14 +171,28 @@ async function fetchBloggerPosts(): Promise<CleanPost[]> {
     if (!Array.isArray(entries) || entries.length === 0) return FALLBACK_POSTS;
 
     return entries.map((entry, idx) => {
-      const altLink = entry.link?.find((l) => l.rel === 'alternate')?.href || 'https://hubtubeinc.blogspot.com/';
+      const altLink =
+        entry.link?.find((l) => l.rel === 'alternate')?.href || BLOGGER_URL;
       const publishedRaw = entry.published?.$t || entry.updated?.$t || '';
+      const updatedRaw = entry.updated?.$t || publishedRaw;
+      const rawHtml = entry.content?.$t || '';
+      const firstImgMatch = rawHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+      const rawThumb =
+        firstImgMatch?.[1] || entry['media$thumbnail']?.url || DEFAULT_OG_IMAGE;
+      const labels = (entry.category || [])
+        .map((c) => c.term?.trim() || '')
+        .filter(Boolean);
+
       return {
         id: entry.id?.$t || `blogger-post-${idx}`,
         title: cleanPostTitle(entry.title?.$t || ''),
         published: publishedRaw ? publishedRaw.slice(0, 10) : '',
+        updated: updatedRaw ? updatedRaw.slice(0, 10) : '',
         originalUrl: altLink,
-        html: cleanBloggerHtml(entry.content?.$t || ''),
+        thumbnail: rawThumb,
+        labels,
+        sectionTitles: extractSectionTitles(rawHtml),
+        html: cleanBloggerHtml(rawHtml),
       };
     });
   } catch {
@@ -148,11 +200,134 @@ async function fetchBloggerPosts(): Promise<CleanPost[]> {
   }
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const posts = await fetchBloggerPosts();
+  const allTitles = Array.from(
+    new Set(posts.flatMap((p) => p.sectionTitles))
+  ).slice(0, 6);
+  const allLabels = Array.from(new Set(posts.flatMap((p) => p.labels)));
+  const ogImage = posts[0]?.thumbnail || DEFAULT_OG_IMAGE;
+
+  const title = 'HubTube — HubTube Inc (hubtubeinc.blogspot.com) Featured Videos';
+  const snippet = allTitles.slice(0, 3).join(', ');
+  const description = `Official HubTube archive for HubTube Inc (hubtubeinc.blogspot.com / Live Story). Watch featured collections including ${snippet} alongside HD Indian & Desi videos on HubTube.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      'HubTube',
+      'hubtubeinc',
+      'hubtubeinc.blogspot.com',
+      'HubTube Inc',
+      'HubTube Live Story',
+      'HubTube blog',
+      ...allLabels,
+      ...allTitles,
+    ],
+    alternates: {
+      canonical: PAGE_URL,
+    },
+    openGraph: {
+      type: 'website',
+      url: PAGE_URL,
+      siteName: 'HubTube',
+      title,
+      description,
+      images: [
+        {
+          url: ogImage,
+          width: 640,
+          height: 394,
+          alt: 'HubTube Inc Featured Video Collection',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+  };
+}
+
 export default async function HubTubeIncPage() {
   const posts = await fetchBloggerPosts();
+  const featuredTitles = Array.from(
+    new Set(posts.flatMap((p) => p.sectionTitles))
+  );
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${PAGE_URL}#webpage`,
+        url: PAGE_URL,
+        name: 'HubTube — HubTube Inc (hubtubeinc.blogspot.com) Featured Videos',
+        description:
+          'HubTube Inc official collection archive featuring posts from hubtubeinc.blogspot.com (Live Story) and HD video picks on HubTube.',
+        isPartOf: {
+          '@type': 'WebSite',
+          name: 'HubTube',
+          url: 'https://indiansexvideo.tv/',
+        },
+        about: {
+          '@type': 'Organization',
+          name: 'HubTube',
+          alternateName: ['HubTube Inc', 'Live Story'],
+          sameAs: [BLOGGER_URL],
+        },
+        mainEntity: {
+          '@type': 'ItemList',
+          name: 'HubTube Inc Featured Titles',
+          numberOfItems: featuredTitles.length,
+          itemListElement: featuredTitles.map((itemTitle, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: itemTitle,
+            url: `${PAGE_URL}#post-0`,
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'HubTube',
+            item: 'https://indiansexvideo.tv/',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'HubTube Inc Blog',
+            item: PAGE_URL,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-black text-[#e5e5e5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <main className="max-w-[1100px] mx-auto px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-800">
           <Link
@@ -163,7 +338,7 @@ export default async function HubTubeIncPage() {
             ← Back to HubTube Home
           </Link>
           <a
-            href="https://hubtubeinc.blogspot.com/"
+            href={BLOGGER_URL}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="text-xs text-gray-400 hover:text-[#FF9900] transition"
@@ -174,17 +349,30 @@ export default async function HubTubeIncPage() {
 
         <header className="mt-6 mb-8">
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            HubTube Inc <span className="text-[#FF9900]">Blog Archive</span>
+            HubTube — <span className="text-[#FF9900]">HubTube Inc</span> Featured Archive
           </h1>
           <p className="text-sm text-gray-400 mt-2">
-            Official HubTube mirror for <strong className="text-gray-200">hubtubeinc.blogspot.com</strong> (Live Story). Browse featured collections here or explore full HD Indian &amp; Desi videos on HubTube.
+            Browse featured collections from <strong className="text-gray-200">hubtubeinc.blogspot.com</strong> (Live Story) directly on HubTube, complete with fast mobile viewing and HD Indian &amp; Desi categories.
           </p>
+          {featuredTitles.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-4">
+              {featuredTitles.map((t) => (
+                <span
+                  key={t}
+                  className="text-xs bg-[#161616] text-gray-300 px-3 py-1 rounded-full border border-gray-800"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
         </header>
 
         <div className="space-y-8">
-          {posts.map((post) => (
+          {posts.map((post, idx) => (
             <article
               key={post.id}
+              id={`post-${idx}`}
               className="bg-[#111] border border-gray-800 rounded-2xl p-5 sm:p-6 overflow-hidden"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-gray-800">
@@ -192,12 +380,14 @@ export default async function HubTubeIncPage() {
                   {post.title}
                 </h2>
                 {post.published && (
-                  <time className="text-xs text-gray-400">{post.published}</time>
+                  <time dateTime={post.published} className="text-xs text-gray-400">
+                    {post.published}
+                  </time>
                 )}
               </div>
 
               <div
-                className="blogger-content space-y-4 text-gray-200 [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:mx-auto [&_img]:my-3 [&_a]:inline-block [&_a]:text-[#FF9900] [&_h1]:text-xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:my-3"
+                className="blogger-content space-y-4 text-gray-200 [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:mx-auto [&_img]:my-3 [&_a]:inline-block [&_a]:text-[#FF9900] [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-white [&_h3]:my-3"
                 dangerouslySetInnerHTML={{ __html: post.html }}
               />
             </article>
