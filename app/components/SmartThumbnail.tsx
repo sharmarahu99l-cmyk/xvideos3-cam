@@ -17,7 +17,7 @@ function readPersistedZoom(src: string): number | undefined {
   if (zoomCache.has(src)) return zoomCache.get(src);
   if (typeof window === 'undefined') return undefined;
   try {
-    const saved = sessionStorage.getItem(`tz:${src}`);
+    const saved = sessionStorage.getItem(`tz2:${src}`);
     if (saved) {
       const val = Number(saved);
       if (val >= 1) {
@@ -32,7 +32,7 @@ function readPersistedZoom(src: string): number | undefined {
 function savePersistedZoom(src: string, val: number) {
   zoomCache.set(src, val);
   try {
-    sessionStorage.setItem(`tz:${src}`, String(val));
+    sessionStorage.setItem(`tz2:${src}`, String(val));
   } catch {}
 }
 
@@ -48,8 +48,8 @@ function detectBlackBarZoom(img: HTMLImageElement): number {
   ctx.drawImage(img, 0, 0, w, h);
   const { data } = ctx.getImageData(0, 0, w, h);
 
-  // Threshold 34 catches compressed dark-gray/black bars from JPEG/AVIF thumbs
-  const isDarkPixel = (idx: number) => data[idx] < 48 && data[idx + 1] < 48 && data[idx + 2] < 48;
+  const isDarkPixel = (idx: number) =>
+    data[idx] < 46 && data[idx + 1] < 46 && data[idx + 2] < 46;
 
   const isBlackCol = (x: number): boolean => {
     let darkPixels = 0;
@@ -67,14 +67,12 @@ function detectBlackBarZoom(img: HTMLImageElement): number {
     return darkPixels / (w - 4) >= 0.82;
   };
 
-  // Detect left & right pillarbox bars
   let leftBars = 0;
   while (leftBars < Math.floor(w * 0.44) && isBlackCol(leftBars)) leftBars++;
 
   let rightBars = 0;
   while (rightBars < Math.floor(w * 0.44) && isBlackCol(w - 1 - rightBars)) rightBars++;
 
-  // Detect top & bottom letterbox bars
   let topBars = 0;
   while (topBars < Math.floor(h * 0.42) && isBlackRow(topBars)) topBars++;
 
@@ -84,18 +82,18 @@ function detectBlackBarZoom(img: HTMLImageElement): number {
   let zoomX = 1.02;
   const totalBlackCols = leftBars + rightBars;
   if (totalBlackCols >= 2) {
-    const activeW = Math.max(0.3, (w - totalBlackCols) / w);
-    zoomX = 1.05 / activeW;
+    const activeW = Math.max(0.28, (w - totalBlackCols) / w);
+    zoomX = 1.06 / activeW;
   }
 
   let zoomY = 1.02;
   const totalBlackRows = topBars + bottomBars;
-  if (totalBlackRows >= 1) {
-    const activeH = Math.max(0.32, (h - totalBlackRows) / h);
-    zoomY = 1.05 / activeH;
+  if (totalBlackRows >= 2) {
+    const activeH = Math.max(0.3, (h - totalBlackRows) / h);
+    zoomY = 1.06 / activeH;
   }
 
-  return Math.min(4.0, Number(Math.max(zoomX, zoomY).toFixed(2)));
+  return Math.min(3.8, Number(Math.max(zoomX, zoomY).toFixed(2)));
 }
 
 export default function SmartThumbnail({
@@ -149,7 +147,7 @@ export default function SmartThumbnail({
             if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
               const ratio = probe.naturalWidth / probe.naturalHeight;
               if (ratio < 1.65) {
-                computed = Math.min(4.0, Number(((16 / 9) / ratio).toFixed(2)));
+                computed = Math.min(3.8, Number(((16 / 9) / ratio).toFixed(2)));
               }
             }
             const barZoom = detectBlackBarZoom(probe);
@@ -164,9 +162,8 @@ export default function SmartThumbnail({
       pumpQueue();
     };
 
-    // Priority above-the-fold cards scan right after paint; offscreen cards wait & observe
     if (priority) {
-      delayTimer = setTimeout(enqueueScan, 400);
+      delayTimer = setTimeout(enqueueScan, 350);
     } else {
       delayTimer = setTimeout(() => {
         if (cancelled) return;
@@ -182,10 +179,10 @@ export default function SmartThumbnail({
               enqueueScan();
             }
           },
-          { rootMargin: '200px' }
+          { rootMargin: '250px' }
         );
         observer.observe(el);
-      }, 2200);
+      }, 1800);
     }
 
     return () => {
@@ -196,30 +193,36 @@ export default function SmartThumbnail({
   }, [src, priority]);
 
   return (
-    <img
-      ref={imgRef}
-      src={src}
-      alt={alt}
-      loading={priority ? 'eager' : 'lazy'}
-      fetchPriority={priority ? 'high' : 'auto'}
-      decoding={priority ? 'sync' : 'async'}
-      referrerPolicy="no-referrer"
-      onLoad={(e) => {
-        const el = e.currentTarget;
-        if (el.naturalWidth > 0 && el.naturalHeight > 0) {
-          const ratio = el.naturalWidth / el.naturalHeight;
-          if (ratio < 1.65 && zoom <= 1.05) {
-            const quickZoom = Math.min(4.0, Number(((16 / 9) / ratio).toFixed(2)));
-            savePersistedZoom(src, quickZoom);
-            setZoom(quickZoom);
-          }
-        }
-      }}
-      style={{
-        transform: `scale(${zoom})`,
-        transformOrigin: 'center center',
-      }}
-      className={`w-full h-full object-cover object-center transition-transform duration-300 ${className}`}
-    />
+    <div className="relative w-full h-full overflow-hidden">
+      <div className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105">
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          width={320}
+          height={180}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding={priority ? 'sync' : 'async'}
+          referrerPolicy="no-referrer"
+          onLoad={(e) => {
+            const el = e.currentTarget;
+            if (el.naturalWidth > 0 && el.naturalHeight > 0) {
+              const ratio = el.naturalWidth / el.naturalHeight;
+              if (ratio < 1.65 && zoom <= 1.05) {
+                const quickZoom = Math.min(3.8, Number(((16 / 9) / ratio).toFixed(2)));
+                savePersistedZoom(src, quickZoom);
+                setZoom(quickZoom);
+              }
+            }
+          }}
+          style={{
+            transform: `scale(${zoom})`,
+            transformOrigin: 'center center',
+          }}
+          className={`w-full h-full object-cover object-center ${className}`}
+        />
+      </div>
+    </div>
   );
 }

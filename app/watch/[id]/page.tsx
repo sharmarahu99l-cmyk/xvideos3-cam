@@ -40,25 +40,40 @@ async function fetchEpornerVideo(id: string): Promise<EpornerVideo | null> {
 }
 
 function buildWatchSeo(video: EpornerVideo | null, id: string) {
-  const cleanTitle = (video?.title || `Indian Video ${id}`).trim();
-  const pageTitle = `${cleanTitle} - HubTube`;
+  const rawTitle = (video?.title || '').trim();
+  const cleanTitle = (
+    rawTitle
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/@\w+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim() || `HD Indian Video ${id}`
+  ).slice(0, 70);
 
+  const pageTitle = `${cleanTitle} | HubTube`;
   const rawDetails = (video?.description || video?.keywords || '')
+    .replace(/@\w+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const detailSnippet = rawDetails ? ` ${rawDetails.slice(0, 160)}` : '';
+  const detailSnippet = rawDetails ? ` Tags: ${rawDetails.slice(0, 120)}.` : '';
+  const durationLabel = video?.length_min ? ` (${video.length_min})` : '';
 
   const metaDescription =
-    `${cleanTitle} Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn.${detailSnippet}`.trim();
+    `Watch ${cleanTitle}${durationLabel} in HD on HubTube.${detailSnippet}`.trim();
 
   const thumbUrl =
     video?.default_thumb?.src || video?.thumbs?.[0]?.src || '';
+
+  const isSpamOrMissing =
+    !video ||
+    !rawTitle ||
+    /join\s+(channel|telegram)|vip\s+membership|dm\s+me|t\.me\//i.test(rawTitle);
 
   return {
     cleanTitle,
     pageTitle,
     metaDescription,
     thumbUrl,
+    isSpamOrMissing,
   };
 }
 
@@ -88,10 +103,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const video = await fetchEpornerVideo(id);
-  const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
+  const { cleanTitle, pageTitle, metaDescription, thumbUrl, isSpamOrMissing } = buildWatchSeo(video, id);
   const canonicalUrl = `https://indiansexvideo.tv/watch/${encodeURIComponent(id)}`;
 
   return {
+    robots: isSpamOrMissing ? { index: false, follow: false } : { index: true, follow: true },
     title: {
       absolute: pageTitle,
     },

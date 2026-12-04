@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
@@ -13,6 +14,17 @@ import {
 
 export const revalidate = 3600;
 
+const BLOCKED_CATEGORY_SLUGS = new Set([
+  'of', 'under', 'full', 'video', 'videos', 'archive', 'the', 'and', 'for',
+  'with', 'in', 'on', 'to', 'a', 'an', 'by', 'at', 'or', 'is', 'it', 'page',
+]);
+
+function isInvalidCategoryRequest(slug: string, page: number): boolean {
+  const s = (slug || '').toLowerCase().trim();
+  return s.length < 2 || BLOCKED_CATEGORY_SLUGS.has(s) || page > 15 || !/^[a-z0-9-]+$/.test(s);
+}
+
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -23,6 +35,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const sp = await searchParams;
   const page = Math.max(1, Number(sp?.page) || 1);
+  if (isInvalidCategoryRequest(slug, page)) {
+    return { title: 'Not Found', robots: { index: false, follow: false } };
+  }
   const label = fromCategorySlug(slug);
   const seo = formatCategorySeo(label);
   const pageSuffix = page > 1 ? ` (Page ${page})` : '';
@@ -31,8 +46,9 @@ export async function generateMetadata({
     title: `${seo.metaTitle}${pageSuffix}`,
     description: seo.metaDescription,
     alternates: {
-      canonical: page > 1 ? `/category/${slug}?page=${page}` : `/category/${slug}`,
+      canonical: `/category/${slug}`,
     },
+    robots: page > 1 ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: `${seo.metaTitle}${pageSuffix}`,
       description: seo.metaDescription,
@@ -58,7 +74,9 @@ export default async function CategoryPage({
   const queryTerm =
     label === '18+' ? 'indian 18' : label.replace(/\s*18\+/g, '').trim() || 'indian';
 
+  if (isInvalidCategoryRequest(slug, page)) notFound();
   const videos = await searchUnifiedVideos(queryTerm, page, 30, '');
+  if (!videos || videos.length === 0) notFound();
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',

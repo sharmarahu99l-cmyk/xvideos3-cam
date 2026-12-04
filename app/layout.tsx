@@ -5,16 +5,25 @@ import AgeGate from './AgeGate';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://indiansexvideo.tv'),
   applicationName: 'HubTube',
+  title: {
+    default: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+    template: '%s | HubTube',
+  },
+  description:
+    'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on HubTube.',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     siteName: 'HubTube',
     type: 'website',
     url: 'https://indiansexvideo.tv/',
+    title: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+    description:
+      'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on HubTube.',
   },
-  metadataBase: new URL('https://indiansexvideo.tv'),
-  title: 'Desi Videos, Viral Desi MMS, Hindi Audio Bhabhi & Free HD Porn | HubTube IndianSexVideo',
-  description:
-    'Watch latest new Desi videos, viral Desi MMS, Hindi audio bhabhi, Indian aunty, Punjabi kudi, Pakistani MMS, and 4K HD videos streaming free on HubTube (indiansexvideo.tv).',
   other: {
     RATING: 'RTA-5042-1996-1400-1577-RTA',
     rating: 'adult',
@@ -22,53 +31,56 @@ export const metadata: Metadata = {
   },
 };
 
-const POPADS_SCRIPT = `/*<![CDATA[/* */
-(function(){var i=window,f="f885b844f797fe522b609d35822b7559",q=[["siteId",564+704-684+5327315],["minBid",0],["popundersPerIP","0"],["delayBetween",0],["default",false],["defaultPerDay",0],["topmostLayer","auto"]],o=["d3d3LmRpc3BsYXl2ZXJ0aXNpbmcuY29tL2NzaWR5LmNzcw==","ZDNtem9rdHk5NTFjNXcuY2xvdWRmcm9udC5uZXQvaC9zanNubG9nLm1pbi5qcw=="],h=-1,s,j,k=function(){clearTimeout(j);h++;if(o[h]&&!(1821391076000<(new Date).getTime()&&1<h)){s=i.document.createElement("script");s.type="text/javascript";s.async=!0;var u=i.document.getElementsByTagName("script")[0];s.src="https://"+atob(o[h]);s.crossOrigin="anonymous";s.onerror=k;s.onload=function(){clearTimeout(j);i[f.slice(0,16)+f.slice(0,16)]||k()};j=setTimeout(k,5E3);u.parentNode.insertBefore(s,u)}};if(!i[f]){try{Object.freeze(i[f]=q)}catch(e){}k()}})();
-/*]]>/* */`;
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const siteGraphSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://indiansexvideo.tv/#website',
+        name: 'HubTube',
+        alternateName: ['HubTube TV', 'indiansexvideo.tv'],
+        url: 'https://indiansexvideo.tv/',
+        publisher: { '@id': 'https://indiansexvideo.tv/#organization' },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://indiansexvideo.tv/?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://indiansexvideo.tv/#organization',
+        name: 'HubTube',
+        url: 'https://indiansexvideo.tv/',
+        logo: 'https://indiansexvideo.tv/icon',
+      },
+    ],
+  };
+
   return (
     <html lang="en">
       <head>
-      <script
-  type="text/javascript"
-  data-cfasync="false"
-  dangerouslySetInnerHTML={{
-    __html: `(function(){var n=window,j="ff120bbc93d6b92dc8518f32f3862337",k=[["siteId",198+816+420+457*615+5046417],["minBid",0],["popundersPerIP","0"],["delayBetween",0],["clicksBefore",0],["clicksBetween",4],["default",false],["defaultPerDay",0],["topmostLayer","auto"]],b=["d3d3LmRpc3BsYXl2ZXJ0aXNpbmcuY29tL3dyaXZlc2NyaXB0Lm1pbi5jc3M=","ZDNtem9rdHk5NTFjNXcuY2xvdWRmcm9udC5uZXQvY04vdG51bWVyYWwubWluLmpz"],u=-1,m,q,s=function(){clearTimeout(q);u++;if(b[u]&&!(1822158069000<(new Date).getTime()&&1<u)){m=n.document.createElement("script");m.type="text/javascript";m.async=!0;var c=n.document.getElementsByTagName("script")[0];m.src="https://"+atob(b[u]);m.crossOrigin="anonymous";m.onerror=s;m.onload=function(){clearTimeout(q);n[j.slice(0,16)+j.slice(0,16)]||s()};q=setTimeout(s,5E3);c.parentNode.insertBefore(m,c)}};if(!n[j]){try{Object.freeze(n[j]=k)}catch(e){}s()}})();`,
-  }}
-/>  
-
-                       <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
+        <link rel="preconnect" href="https://static-ca-cdn.eporner.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://static-ca-cdn.eporner.com" />
+        <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
         <meta name="rating" content="adult" />
         <meta name="google-adsense-account" content="ca-pub-2014909859491780" />
-        <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a"></meta>
-           </head>
+        <meta name="6a97888e-site-verification" content="0341a595b464c7e0c932ab9ace1ca86a" />
+      </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              name: 'HubTube',
-              alternateName: ['IndianSexVideo.tv', 'HubTube IndianSexVideo'],
-              url: 'https://indiansexvideo.tv/',
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: 'https://indiansexvideo.tv/?q={search_term_string}',
-                'query-input': 'required name=search_term_string',
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphSchema) }}
         />
         <AgeGate />
         {children}
-              <ExoGlobalAds />
-              <DeferredAdScripts />
+        <ExoGlobalAds />
+        <DeferredAdScripts />
       </body>
     </html>
   );

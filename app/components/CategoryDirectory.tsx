@@ -18,22 +18,19 @@ export default function CategoryDirectory({
   const [showAll, setShowAll] = useState(false);
 
   return (
-    <div className="my-5">
+    <div className="my-4">
       {preExisting.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 mb-4">
           {preExisting.map((cat) => (
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               key={cat.slug}
               href={`/category/${cat.slug}`}
-              className="group relative aspect-video w-full rounded-none overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"
+              className="group relative aspect-video w-full rounded-xl overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"
             >
-              {cat.thumb && (
-                <div className="w-full h-full overflow-hidden rounded-none group-hover:scale-105 transition-transform duration-300">
-                  <SmartThumbnail src={cat.thumb} alt={cat.name} />
-                </div>
-              )}
+              {cat.thumb && <SmartThumbnail src={cat.thumb} alt={`${cat.name} Videos - HubTube`} />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent flex items-end p-2.5 pointer-events-none">
-                <span className="text-white group-hover:text-[#FF9900] font-black text-xs sm:text-sm leading-tight">
+                <span className="text-white group-hover:text-[#FF9900] font-black text-xs sm:text-sm leading-tight truncate">
                   {cat.name}
                 </span>
               </div>
@@ -43,11 +40,11 @@ export default function CategoryDirectory({
       )}
 
       {groupedSections.length > 0 && (
-        <div className="mt-4 flex justify-center">
+        <div className="flex justify-center">
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="px-6 py-2.5 rounded-none bg-[#1a1a1a] hover:bg-[#FF9900] text-[#FF9900] hover:text-black border border-[#FF9900]/60 font-black text-xs sm:text-sm transition cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-[#1a1a1a] hover:bg-[#FF9900] text-[#FF9900] hover:text-black border border-[#FF9900]/60 font-black text-xs sm:text-sm transition cursor-pointer"
           >
             {showAll ? 'Hide Extra Categories ▲' : 'View All Categories ▼'}
           </button>
@@ -55,26 +52,23 @@ export default function CategoryDirectory({
       )}
 
       {showAll && groupedSections.length > 0 && (
-        <div className="mt-6 space-y-8 bg-[#0e0e0e] border border-gray-800/80 rounded-none p-4 sm:p-6">
+        <div className="mt-5 space-y-8 bg-[#0e0e0e] border border-gray-800/80 rounded-2xl p-4 sm:p-6">
           {groupedSections.map((group) => (
             <div key={group.title}>
-              <h2 className="text-base sm:text-xl font-black text-[#FF9900] mb-3">
+              <h3 className="text-base sm:text-xl font-black text-[#FF9900] mb-3">
                 {group.title}
-              </h2>
+              </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
                 {group.items.map((cat) => (
-                  <Link prefetch={false}
+                  <Link
+                    prefetch={false}
                     key={cat.slug}
                     href={`/category/${cat.slug}`}
-                    className="group relative aspect-video w-full rounded-none overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"
+                    className="group relative aspect-video w-full rounded-xl overflow-hidden bg-[#141414] border border-gray-800 hover:border-[#FF9900] transition block"
                   >
-                    {cat.thumb && (
-                      <div className="w-full h-full overflow-hidden rounded-none group-hover:scale-105 transition-transform duration-300">
-                        <SmartThumbnail src={cat.thumb} alt={cat.name} />
-                      </div>
-                    )}
+                    {cat.thumb && <SmartThumbnail src={cat.thumb} alt={`${cat.name} Videos - HubTube`} />}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent flex items-end p-2.5 pointer-events-none">
-                      <span className="text-white group-hover:text-[#FF9900] font-black text-xs sm:text-sm leading-tight">
+                      <span className="text-white group-hover:text-[#FF9900] font-black text-xs sm:text-sm leading-tight truncate">
                         {cat.name}
                       </span>
                     </div>

@@ -1,6 +1,6 @@
 import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
-import { buildHomepageCatalog, attachDailyHdThumbs } from '../lib/categoryThumbs';
+import { buildHomepageCatalog } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
@@ -15,34 +15,51 @@ import {
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: 'HubTube - Indian Sex Videos & Viral Desi MMS HD | IndianSexVideo.tv',
-  description:
-    'indian sex videos Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn, Indian amateur, Desi MMS, Telugu, and Indian couple HD videos.',
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: 'HubTube - Indian Sex Videos & Viral Desi MMS HD',
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const activeQuery = (params?.q || '').trim();
+  const page = Math.max(1, Number(params?.page) || 1);
+  const isPaginatedOrSearch = Boolean(activeQuery) || page > 1;
+
+  return {
+    title: activeQuery
+      ? `Search "${activeQuery}"`
+      : page > 1
+        ? `Indian & Desi HD Videos (Page ${page})`
+        : 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
     description:
-      'indian sex videos Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn.',
-    siteName: 'HubTube',
-    type: 'website',
-    url: 'https://indiansexvideo.tv/',
-  },
-};
+      'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on HubTube.',
+    alternates: {
+      canonical: '/',
+    },
+    robots: isPaginatedOrSearch
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
+    openGraph: {
+      title: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+      description:
+        'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on HubTube.',
+      siteName: 'HubTube',
+      type: 'website',
+      url: 'https://indiansexvideo.tv/',
+    },
+  };
+}
 
 export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const { preExisting, groupedSections } = await buildHomepageCatalog();
+  const { groupedSections } = await buildHomepageCatalog();
   const params = await searchParams;
   const activeQuery = (params?.q || '').trim();
   const page = Math.max(1, Number(params?.page) || 1);
 
-  // Fetch 8 candidate videos per category so every single category card gets a 100% unique thumbnail
   const [todaysVideos, ...categorySamples] = await Promise.all([
     searchSmartIndianVideos(activeQuery || 'indian desi', page, 30),
     ...ALL_CATEGORIES.map((cat) =>
@@ -112,13 +129,15 @@ export default async function HomePage({
           </form>
 
           <nav className="flex items-center gap-2">
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href="/viral-desi-mms"
               className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
             >
               🔥 Viral Desi MMS
             </Link>
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href="/reels"
               className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
             >
@@ -131,7 +150,7 @@ export default async function HomePage({
       <main className="max-w-7xl mx-auto px-4 py-6">
         <JuicyBanner />
 
-        {/* 1. Top Visual Category Grid (Strictly Unique Thumbnail Per Category) */}
+        {/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-6">
             <div className="flex items-center justify-between mb-3">
@@ -143,24 +162,23 @@ export default async function HomePage({
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-              {categoryCards.map((cat) => (
-                <Link prefetch={false}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {categoryCards.map((cat, idx) => (
+                <Link
+                  prefetch={false}
                   key={cat.slug}
                   href={`/category/${cat.slug}`}
                   className="group relative aspect-video rounded-xl overflow-hidden bg-[#161616] border border-gray-800 hover:border-[#FF9900] transition block"
                 >
                   {cat.thumb && (
-                    <img
+                    <SmartThumbnail
                       src={cat.thumb}
                       alt={`${cat.name} Videos - HubTube`}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-100 group-hover:scale-105 group-hover:opacity-100 transition duration-300"
+                      priority={idx < 4}
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-                  <span className="absolute bottom-2 left-2.5 right-2.5 text-xs sm:text-sm font-black text-white group-hover:text-[#FF9900] truncate">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
+                  <span className="absolute bottom-2 left-2.5 right-2.5 text-xs sm:text-sm font-black text-white group-hover:text-[#FF9900] truncate pointer-events-none">
                     {cat.name}
                   </span>
                 </Link>
@@ -169,7 +187,24 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* 2. Today's Selection / Smart Search Feed */}
+        {/* 2. Category Navigation Tabs & "View All Categories ▼" Directly Above Today's Selection */}
+        <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
+          <div className="flex flex-wrap gap-2">
+            {ALL_CATEGORIES.map((cat) => (
+              <Link
+                prefetch={false}
+                key={cat}
+                href={`/category/${toCategorySlug(cat)}`}
+                className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
+              >
+                {cat}
+              </Link>
+            ))}
+          </div>
+          <CategoryDirectory preExisting={[]} groupedSections={groupedSections} />
+        </section>
+
+        {/* 3. Today's Selection / Smart Search Feed */}
         <section aria-label="Today's Selection" className="mt-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
@@ -192,7 +227,8 @@ export default async function HomePage({
 
           <div className="mt-8 flex justify-center items-center gap-3">
             {page > 1 && (
-              <Link prefetch={false}
+              <Link
+                prefetch={false}
                 href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page - 1}`}
                 className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
@@ -202,7 +238,8 @@ export default async function HomePage({
             <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
               Page {page}
             </span>
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page + 1}`}
               className="px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >
@@ -211,32 +248,15 @@ export default async function HomePage({
           </div>
         </section>
 
-        {/* 3. Related Categories */}
-        <section aria-label="Related Categories" className="mt-10 bg-[#111] border border-gray-800 rounded-2xl p-5">
-          <h2 className="text-base sm:text-lg font-black text-[#FF9900] mb-3">
-            Related Categories
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {ALL_CATEGORIES.map((cat) => (
-              <Link prefetch={false}
-                key={cat}
-                href={`/category/${toCategorySlug(cat)}`}
-                className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-        </section>
-
         {/* 4. Narrow Your Search */}
-        <section aria-label="Narrow Your Search" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-5">
+        <section aria-label="Narrow Your Search" className="mt-8 bg-[#111] border border-gray-800 rounded-2xl p-5">
           <h2 className="text-base sm:text-lg font-black text-[#FF9900] mb-3">
             Narrow Your Search
           </h2>
           <div className="flex flex-wrap gap-2">
             {NARROW_SEARCH_TERMS.map((term) => (
-              <Link prefetch={false}
+              <Link
+                prefetch={false}
                 key={term}
                 href={`/?q=${encodeURIComponent(term)}`}
                 className="text-xs bg-[#181818] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1.5 rounded-full border border-gray-800 transition"
@@ -249,7 +269,7 @@ export default async function HomePage({
 
         <footer className="mt-10 pt-6 border-t border-gray-800 text-xs text-gray-400 flex flex-wrap items-center justify-between gap-4">
           <p>
-            <strong>HubTube</strong> (indiansexvideo.tv) is the #1 resource for high quality desi porn, Indian amateur videos, and viral Desi MMS.
+            <strong>HubTube</strong> — Curated HD Indian &amp; Desi videos, amateur clips, and viral Desi MMS.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link prefetch={false} href="/terms" className="hover:text-[#FF9900]">Terms</Link>
@@ -258,7 +278,6 @@ export default async function HomePage({
             <Link prefetch={false} href="/2257" className="hover:text-[#FF9900]">18 U.S.C. § 2257</Link>
           </div>
         </footer>
-              <CategoryDirectory preExisting={preExisting} groupedSections={groupedSections} />
       </main>
     </div>
   );
