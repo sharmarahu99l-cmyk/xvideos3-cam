@@ -22,12 +22,12 @@ export default function Icon() {
           border: '2px solid #FF9900',
           fontFamily: 'Arial, sans-serif',
           fontWeight: 900,
-          fontSize: '18px',
-          letterSpacing: '-1px',
+          fontSize: '12px',
+          letterSpacing: '-0.5px',
         }}
       >
-        <span style={{ color: '#FF9900' }}>H</span>
-        <span style={{ color: '#ffffff' }}>T</span>
+        <span style={{ color: '#FF9900' }}>IS</span>
+        <span style={{ color: '#ffffff' }}>V</span>
       </div>
     ),
     { ...size }

@@ -151,8 +151,7 @@ export default async function HomePage({
         <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"WebSite","name":"HubTube","url":"https://indiansexvideo.tv/","description":"Adult video streaming website offering HD Indian and Desi adult categories for viewers 18+."})}} />
-        <p>Stream HD Indian and Desi adult videos across curated categories on HubTube, an 18+ adult video streaming platform.</p>
+<p>Stream HD Indian and Desi adult videos across curated categories on IndianSexVideo.tv, an 18+ adult video streaming platform.</p>
 {/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-6">

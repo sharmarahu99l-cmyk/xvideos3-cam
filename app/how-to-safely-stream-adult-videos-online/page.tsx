@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'How to Safely Stream Adult Videos Online | HubTube',
+  title: 'How to Safely Stream Adult Videos Online | IndianSexVideo.tv',
   description:
     'Learn how to safely stream adult videos online, avoid malware and fake pop-ups, protect your privacy, and spot trustworthy 18+ platforms.',
   alternates: { canonical: '/how-to-safely-stream-adult-videos-online' },
@@ -54,7 +54,7 @@ export default function HowToSafelyStreamAdultVideosOnlinePage() {
             <li>Structured navigation: Reliable collections sort media by niche, performers, and display resolution rather than masking download links as playback buttons.</li>
           </ul>
           <p>
-            We run HubTube at indiansexvideo.tv as a streaming platform for audiences aged 18 and older. Our library contains curated high-definition Indian and Desi clips, amateur media, and viral Desi MMS organized into 39 categories such as Indian Amateur, Desi Homemade, Telugu, and Bollywood. Every person shown across these recordings is 18 years of age or older, and we index embedded feeds and external links for viewing access. We require visitors to certify they have reached 18 years of age or the legal age of majority where they live, adhere to RTA-5042-1996-1400-1577-RTA specifications, and publish our complete Terms of Service, Privacy Policy, DMCA guidelines, and 18 U.S.C. § 2257 disclosures directly on the platform.
+            We run IndianSexVideo.tv at indiansexvideo.tv as a streaming platform for audiences aged 18 and older. Our library contains curated high-definition Indian and Desi clips, amateur media, and viral Desi MMS organized into 39 categories such as Indian Amateur, Desi Homemade, Telugu, and Bollywood. Every person shown across these recordings is 18 years of age or older, and we index embedded feeds and external links for viewing access. We require visitors to certify they have reached 18 years of age or the legal age of majority where they live, adhere to RTA-5042-1996-1400-1577-RTA specifications, and publish our complete Terms of Service, Privacy Policy, DMCA guidelines, and 18 U.S.C. § 2257 disclosures directly on the platform.
           </p>
           <p>Get in touch with us to review our policies or ask about catalog compliance.</p>
         </section>
@@ -149,7 +149,7 @@ export default function HowToSafelyStreamAdultVideosOnlinePage() {
             <li><strong>Clean in-browser playback</strong>: Videos load inside a standard HTML5 player without forcing visitors to install custom software, browser add-ons, or mobile apps.</li>
           </ul>
           <p>
-            We operate HubTube (<code>indiansexvideo.tv</code>) internationally as an 18+ adult video streaming platform built around those standards. We index content links and embeds for user convenience across 39 curated HD Indian and Desi video categories, amateur clips, and viral Desi MMS. All models and performers depicted on our platform are 18 years of age or older. Before entering the main catalog, visitors see our age gate along with direct links to our Terms of Service, Privacy Policy, DMCA notice, 18 U.S.C. § 2257 notice, and our RTA-5042-1996-1400-1577-RTA label.
+            We operate IndianSexVideo.tv (<code>indiansexvideo.tv</code>) internationally as an 18+ adult video streaming platform built around those standards. We index content links and embeds for user convenience across 39 curated HD Indian and Desi video categories, amateur clips, and viral Desi MMS. All models and performers depicted on our platform are 18 years of age or older. Before entering the main catalog, visitors see our age gate along with direct links to our Terms of Service, Privacy Policy, DMCA notice, 18 U.S.C. § 2257 notice, and our RTA-5042-1996-1400-1577-RTA label.
           </p>
           <p>
             Publishing those notices upfront gives visitors transparent information about how content is indexed and how legal or privacy requests are handled. When reviewing any list of adult streaming platforms, prioritize sites that display these exact compliance pages and deliver clean browser playback over sites that hide behind anonymous redirects.

@@ -22,12 +22,12 @@ export default function AppleIcon() {
           border: '8px solid #FF9900',
           fontFamily: 'Arial, sans-serif',
           fontWeight: 900,
-          fontSize: '96px',
-          letterSpacing: '-4px',
+          fontSize: '64px',
+          letterSpacing: '-2px',
         }}
       >
-        <span style={{ color: '#FF9900' }}>H</span>
-        <span style={{ color: '#ffffff' }}>T</span>
+        <span style={{ color: '#FF9900' }}>IS</span>
+        <span style={{ color: '#ffffff' }}>V</span>
       </div>
     ),
     { ...size }
