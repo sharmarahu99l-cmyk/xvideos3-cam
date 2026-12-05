@@ -39,6 +39,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/login', '/signup', '/history', '/*?q=', '/*?sort='],
       },
     ],
-    sitemap: 'https://indiansexvideo.tv/sitemap.xml',
+    sitemap: ['https://indiansexvideo.tv/sitemap.xml', 'https://indiansexvideo.tv/sitemap-index.xml'],
   };
 }
