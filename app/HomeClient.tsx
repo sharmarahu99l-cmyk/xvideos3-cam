@@ -1,4 +1,5 @@
 'use client';
+import ExoNativeAd from './components/ExoNativeAd';
 import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
 import { useEffect, useState, useRef } from 'react';
@@ -871,8 +872,9 @@ export default function HomeClient({
         )}
 
         <div className="mt-6 min-h-[260px]">
+          <ExoNativeAd position="infeed" />
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {[...Array(15)].map((_, i) => (
                 <div key={i} className="bg-[#1a1a1a] rounded-none overflow-hidden animate-pulse aspect-video" />
               ))}

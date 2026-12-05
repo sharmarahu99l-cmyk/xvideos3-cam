@@ -161,7 +161,8 @@ export default async function ViralDesiMmsPage({
             <span className="text-xs text-gray-400">Page {page}</span>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+          <ExoNativeAd position="infeed" />
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             {videos.map((video) => (
               <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
                 <VideoCard video={video as never} />
@@ -170,7 +171,8 @@ export default async function ViralDesiMmsPage({
           </div>
         </section>
 
-        {/* Pagination */}
+        <ExoNativeAd position="mid" />
+      {/* Pagination */}
         <div className="mt-10 flex justify-center items-center gap-3">
           {page > 1 && (
             <Link prefetch={false}

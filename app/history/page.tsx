@@ -98,8 +98,9 @@ export default function HistoryPage() {
         <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-10">
+        <ExoNativeAd position="infeed" />
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {[...Array(10)].map((_, i) => (
               <div key={i} className="bg-[#1a1a1a] rounded-2xl aspect-video animate-pulse" />
             ))}

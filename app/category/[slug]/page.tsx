@@ -155,6 +155,7 @@ export default async function CategoryPage({
           <h1 className="text-2xl sm:text-3xl font-black text-white">
             {seo.titleHeading}{page > 1 ? ` - Page ${page}` : ''}
           </h1>
+      <ExoNativeAd position="infeed" />
           <p className="mt-1.5 text-sm text-gray-300">
             {seo.metaDescription}
           </p>
@@ -186,7 +187,8 @@ export default async function CategoryPage({
             Next →
           </Link>
         </div>
-        <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} contextSeed={slug} />
+        <ExoNativeAd position="mid" />
+      <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} contextSeed={slug} />
         <SiteFooter />
       </main>
     </div>

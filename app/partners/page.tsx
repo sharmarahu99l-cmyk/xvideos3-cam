@@ -1,3 +1,4 @@
+import ExoNativeAd from '../components/ExoNativeAd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -34,6 +35,7 @@ export default function PartnersPage() {
       <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
         Partners &amp; Adult Directories
       </h1>
+      <ExoNativeAd position="infeed" />
       <p className="mt-3 text-sm leading-relaxed text-zinc-300">
         <strong>IndianSexVideo.tv</strong> partners with curated adult link lists, review hubs,
         and high-traffic niche tube sites. All listed partners receive direct{' '}

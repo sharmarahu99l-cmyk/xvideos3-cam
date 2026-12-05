@@ -8,10 +8,12 @@ declare global {
   }
 }
 
+export type ExoSlotPosition = 'top' | 'infeed' | 'mid' | 'bottom';
+
 export default function ExoNativeAd({
   position = 'top',
 }: {
-  position?: 'top' | 'bottom';
+  position?: ExoSlotPosition;
 }) {
   const pushedRef = useRef(false);
 
@@ -32,16 +34,18 @@ export default function ExoNativeAd({
     window.AdProvider.push({ serve: {} });
   }, []);
 
-  const spacingClass =
-    position === 'top'
-      ? 'mt-3 mb-3 px-2 sm:px-4'
-      : 'mt-8 mb-2 px-2 sm:px-4';
+  const spacingMap: Record<ExoSlotPosition, string> = {
+    top: 'mt-3 mb-3 px-2 sm:px-4',
+    infeed: 'my-4 px-2 sm:px-4',
+    mid: 'mt-6 mb-4 px-2 sm:px-4',
+    bottom: 'mt-8 mb-2 px-2 sm:px-4',
+  };
 
   return (
     <div
       id={`exo-slot-${position}`}
       data-exo-slot={position}
-      className={`exo-centered-slot block w-full max-w-[1360px] mx-auto text-center ${spacingClass}`}
+      className={`exo-centered-slot block w-full max-w-[1360px] mx-auto text-center ${spacingMap[position]}`}
     >
       <ins
         className="eas6a97888e20"

@@ -1,4 +1,5 @@
 'use client';
+import ExoNativeAd from '../../components/ExoNativeAd';
 import SmartThumbnail from '../../components/SmartThumbnail';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -500,6 +501,7 @@ export default function WatchClient({
           title={video?.title}
           poster={video?.default_thumb?.src}
         />
+      <ExoNativeAd position="infeed" />
 <div className="mt-6 bg-[#111] p-6 rounded-none border border-gray-800">
           <h1 className="text-white text-2xl md:text-3xl font-black mb-2 leading-snug">
             {video?.title || 'HD Desi & Viral Video Stream'}

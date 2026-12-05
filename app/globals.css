@@ -27,6 +27,8 @@ body {
 
 /* === ExoClick Centered Slot Overrides === */
 #exo-slot-top#exo-slot-top,
+#exo-slot-infeed#exo-slot-infeed,
+#exo-slot-mid#exo-slot-mid,
 #exo-slot-bottom#exo-slot-bottom {
   display: block !important;
   width: 100% !important;
@@ -37,10 +39,16 @@ body {
 }
 
 #exo-slot-top#exo-slot-top ins.eas6a97888e20,
+#exo-slot-infeed#exo-slot-infeed ins.eas6a97888e20,
+#exo-slot-mid#exo-slot-mid ins.eas6a97888e20,
 #exo-slot-bottom#exo-slot-bottom ins.eas6a97888e20,
 #exo-slot-top#exo-slot-top [id^="exo-native-widget-"],
+#exo-slot-infeed#exo-slot-infeed [id^="exo-native-widget-"],
+#exo-slot-mid#exo-slot-mid [id^="exo-native-widget-"],
 #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"],
 #exo-slot-top#exo-slot-top .exo-native-widget,
+#exo-slot-infeed#exo-slot-infeed .exo-native-widget,
+#exo-slot-mid#exo-slot-mid .exo-native-widget,
 #exo-slot-bottom#exo-slot-bottom .exo-native-widget {
   display: block !important;
   position: relative !important;
@@ -57,8 +65,12 @@ body {
 }
 
 #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+#exo-slot-infeed#exo-slot-infeed [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+#exo-slot-mid#exo-slot-mid [id^="exo-native-widget-"] .exo-native-widget-outer-container,
 #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-outer-container,
 #exo-slot-top#exo-slot-top .exo-native-widget-outer-container,
+#exo-slot-infeed#exo-slot-infeed .exo-native-widget-outer-container,
+#exo-slot-mid#exo-slot-mid .exo-native-widget-outer-container,
 #exo-slot-bottom#exo-slot-bottom .exo-native-widget-outer-container {
   display: flex !important;
   flex-direction: row !important;
@@ -81,8 +93,12 @@ body {
 }
 
 #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-item-container,
+#exo-slot-infeed#exo-slot-infeed [id^="exo-native-widget-"] .exo-native-widget-item-container,
+#exo-slot-mid#exo-slot-mid [id^="exo-native-widget-"] .exo-native-widget-item-container,
 #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-item-container,
 #exo-slot-top#exo-slot-top .exo-native-widget-item-container,
+#exo-slot-infeed#exo-slot-infeed .exo-native-widget-item-container,
+#exo-slot-mid#exo-slot-mid .exo-native-widget-item-container,
 #exo-slot-bottom#exo-slot-bottom .exo-native-widget-item-container {
   flex: 0 0 116px !important;
   width: 116px !important;
@@ -99,15 +115,23 @@ body {
 
 @media (min-width: 768px) {
   #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+  #exo-slot-infeed#exo-slot-infeed [id^="exo-native-widget-"] .exo-native-widget-outer-container,
+  #exo-slot-mid#exo-slot-mid [id^="exo-native-widget-"] .exo-native-widget-outer-container,
   #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-outer-container,
   #exo-slot-top#exo-slot-top .exo-native-widget-outer-container,
+  #exo-slot-infeed#exo-slot-infeed .exo-native-widget-outer-container,
+  #exo-slot-mid#exo-slot-mid .exo-native-widget-outer-container,
   #exo-slot-bottom#exo-slot-bottom .exo-native-widget-outer-container {
     gap: 20px !important;
   }
 
   #exo-slot-top#exo-slot-top [id^="exo-native-widget-"] .exo-native-widget-item-container,
+  #exo-slot-infeed#exo-slot-infeed [id^="exo-native-widget-"] .exo-native-widget-item-container,
+  #exo-slot-mid#exo-slot-mid [id^="exo-native-widget-"] .exo-native-widget-item-container,
   #exo-slot-bottom#exo-slot-bottom [id^="exo-native-widget-"] .exo-native-widget-item-container,
   #exo-slot-top#exo-slot-top .exo-native-widget-item-container,
+  #exo-slot-infeed#exo-slot-infeed .exo-native-widget-item-container,
+  #exo-slot-mid#exo-slot-mid .exo-native-widget-item-container,
   #exo-slot-bottom#exo-slot-bottom .exo-native-widget-item-container {
     flex: 0 0 136px !important;
     width: 136px !important;

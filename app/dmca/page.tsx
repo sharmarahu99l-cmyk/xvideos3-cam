@@ -28,6 +28,7 @@ export default function DmcaPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-10 space-y-6 text-sm leading-relaxed text-gray-300">
         <h1 className="text-3xl font-black text-[#FF9900]">DMCA &amp; Content Removal Notice</h1>
+      <ExoNativeAd position="infeed" />
 
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-white">1. Automated Third-Party Index</h2>

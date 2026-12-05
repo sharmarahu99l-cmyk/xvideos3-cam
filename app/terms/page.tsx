@@ -28,6 +28,7 @@ export default function TermsPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-10 space-y-6 text-sm leading-relaxed text-gray-300">
         <h1 className="text-3xl font-black text-[#FF9900]">Terms of Service</h1>
+      <ExoNativeAd position="infeed" />
         <p className="text-xs text-gray-400">Last Updated: November 2026 • Domain: indiansexvideo.tv</p>
 
         <section className="space-y-2">

@@ -146,7 +146,8 @@ export default async function ReelsTopicPage({
         <ExoNativeAd position="top" />
 
       <section aria-label={cfg.h1}>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+        <ExoNativeAd position="infeed" />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
           {displayVideos.map((video) => (
             <Link prefetch={false}
               key={video.id}

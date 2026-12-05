@@ -30,6 +30,7 @@ export default function Compliance2257Page() {
         <h1 className="text-3xl font-black text-[#FF9900]">
           18 U.S.C. § 2257 Record-Keeping Requirements Compliance Statement
         </h1>
+      <ExoNativeAd position="infeed" />
 
         <p>
           indiansexvideo.tv (&ldquo;IndianSexVideo.tv&rdquo;) is not a producer (whether primary or secondary) of any of the visual content found on this website. All visual depictions indexed on indiansexvideo.tv are embedded from third-party content providers and adult tube platforms.
