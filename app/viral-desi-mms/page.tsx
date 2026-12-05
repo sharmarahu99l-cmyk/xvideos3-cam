@@ -17,8 +17,8 @@ export async function generateMetadata({
   const pageSuffix = page > 1 ? ` - Page ${page}` : '';
 
   return {
-    title: `Viral Desi MMS - Watch Latest Viral Desi MMS Videos HD${pageSuffix} | HubTube`,
-    description: `Watch Viral Desi MMS videos in crisp HD on HubTube (indiansexvideo.tv)${pageSuffix}. Stream trending Viral Desi MMS, Indian bhabhi clips, Hindi audio videos, and fresh Desi HD uploads updated in real time.`,
+    title: `Viral Desi MMS - Watch Latest Viral Desi MMS Videos HD${pageSuffix} | IndianSexVideo.tv`,
+    description: `Watch Viral Desi MMS videos in crisp HD on IndianSexVideo.tv (indiansexvideo.tv)${pageSuffix}. Stream trending Viral Desi MMS, Indian bhabhi clips, Hindi audio videos, and fresh Desi HD uploads updated in real time.`,
     keywords: [
       'viral desi mms',
       'desi mms',
@@ -52,11 +52,11 @@ export default async function ViralDesiMmsPage({
     '@type': 'CollectionPage',
     name: 'Viral Desi MMS - Watch Latest Viral Desi MMS Videos HD',
     description:
-      'Watch Viral Desi MMS videos in crisp HD on HubTube (indiansexvideo.tv). Stream trending Viral Desi MMS, Indian bhabhi clips, and fresh Desi HD uploads updated in real time.',
+      'Watch Viral Desi MMS videos in crisp HD on IndianSexVideo.tv (indiansexvideo.tv). Stream trending Viral Desi MMS, Indian bhabhi clips, and fresh Desi HD uploads updated in real time.',
     url: `https://indiansexvideo.tv/viral-desi-mms${page > 1 ? `?page=${page}` : ''}`,
     isPartOf: {
       '@type': 'WebSite',
-      name: 'HubTube - IndianSexVideo.tv',
+      name: 'IndianSexVideo.tv - IndianSexVideo.tv',
       url: 'https://indiansexvideo.tv/',
     },
     mainEntity: {
@@ -132,7 +132,7 @@ export default async function ViralDesiMmsPage({
                 Viral Desi MMS{page > 1 ? ` (Page ${page})` : ''}
               </h1>
               <p className="mt-2 text-sm sm:text-base text-gray-300 max-w-3xl leading-relaxed">
-                Stream the latest <strong>Viral Desi MMS</strong> videos in fast HD on HubTube (indiansexvideo.tv). Explore trending Indian bhabhi clips, Hindi audio uploads, and popular Desi HD videos below, or jump straight to our full main catalog.
+                Stream the latest <strong>Viral Desi MMS</strong> videos in fast HD on IndianSexVideo.tv (indiansexvideo.tv). Explore trending Indian bhabhi clips, Hindi audio uploads, and popular Desi HD videos below, or jump straight to our full main catalog.
               </p>
             </div>
 
@@ -198,7 +198,7 @@ export default async function ViralDesiMmsPage({
         {/* Clean Editorial & Internal Linking Footer */}
         <footer className="mt-12 pt-8 border-t border-gray-800">
           <h2 className="text-lg font-black text-[#FF9900] mb-2">
-            About Viral Desi MMS on HubTube (IndianSexVideo.tv)
+            About Viral Desi MMS on IndianSexVideo.tv (IndianSexVideo.tv)
           </h2>
           <p className="text-xs sm:text-sm text-gray-400 mb-5 leading-relaxed">
             Our Viral Desi MMS hub indexes newly uploaded Desi clips, Indian bhabhi videos, and HD streams directly so visitors can watch on mobile or desktop with instant timeline seeking. Return anytime to the{' '}
@@ -242,7 +242,7 @@ export default async function ViralDesiMmsPage({
               </Link>
             </div>
             <p className="text-gray-500">
-              © {new Date().getFullYear()} indiansexvideo.tv (HubTube) • 18+ Adults Only • RTA-5042-1996-1400-1577-RTA
+              © {new Date().getFullYear()} indiansexvideo.tv (IndianSexVideo.tv) • 18+ Adults Only • RTA-5042-1996-1400-1577-RTA
             </p>
           </div>
         </footer>

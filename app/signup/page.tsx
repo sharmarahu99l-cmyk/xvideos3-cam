@@ -82,7 +82,7 @@ export default function SignupPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md bg-[#141414] border border-gray-800 rounded-2xl p-8 shadow-2xl">
           <h1 className="text-2xl font-black text-white text-center mb-2">
-            Create Free <span className="text-[#FF9900]">HubTube</span> Account
+            Create Free <span className="text-[#FF9900]">IndianSexVideo.tv</span> Account
           </h1>
           <p className="text-sm text-gray-400 text-center mb-6">
             Save your private watch history automatically when signed in.

@@ -70,7 +70,7 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md bg-[#141414] border border-gray-800 rounded-2xl p-8 shadow-2xl">
           <h1 className="text-2xl font-black text-white text-center mb-2">
-            Sign In to <span className="text-[#FF9900]">HubTube</span>
+            Sign In to <span className="text-[#FF9900]">IndianSexVideo.tv</span>
           </h1>
           <p className="text-sm text-gray-400 text-center mb-6">
             Access your private watch history across devices.

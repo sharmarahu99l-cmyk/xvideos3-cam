@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'DMCA & Content Removal Policy | HubTube - indiansexvideo.tv',
+  title: 'DMCA & Content Removal Policy | IndianSexVideo.tv - indiansexvideo.tv',
   description: 'DMCA Copyright Takedown and Non-Consensual Content Removal Policy for indiansexvideo.tv.',
   alternates: { canonical: '/dmca' },
 };
@@ -32,7 +32,7 @@ export default function DmcaPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-white">1. Automated Third-Party Index</h2>
           <p>
-            indiansexvideo.tv (HubTube) does not host any video files on its servers. All videos displayed on this site are embedded directly from third-party video hosts via public APIs. Removing a video from the upstream host automatically removes it from playback across the web.
+            indiansexvideo.tv (IndianSexVideo.tv) does not host any video files on its servers. All videos displayed on this site are embedded directly from third-party video hosts via public APIs. Removing a video from the upstream host automatically removes it from playback across the web.
           </p>
         </section>
 

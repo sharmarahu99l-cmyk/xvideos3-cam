@@ -32,9 +32,9 @@ export async function generateMetadata({
       ? `Search "${activeQuery}"`
       : page > 1
         ? `Indian & Desi HD Videos (Page ${page})`
-        : 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+        : 'IndianSexVideo.tv — Indian & Desi HD Sex Videos & Viral Desi MMS',
     description:
-      'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on HubTube.',
+      'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on IndianSexVideo.tv.',
     alternates: {
       canonical: '/',
     },
@@ -42,10 +42,10 @@ export async function generateMetadata({
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
-      title: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+      title: 'IndianSexVideo.tv — Indian & Desi HD Sex Videos & Viral Desi MMS',
       description:
-        'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on HubTube.',
-      siteName: 'HubTube',
+        'Watch curated HD Indian and Desi sex videos, Indian amateur, Desi MMS, Telugu, and couple scenes streaming free on IndianSexVideo.tv.',
+      siteName: 'IndianSexVideo.tv',
       type: 'website',
       url: 'https://indiansexvideo.tv/',
     },
@@ -174,7 +174,7 @@ export default async function HomePage({
                   {cat.thumb && (
                     <SmartThumbnail
                       src={cat.thumb}
-                      alt={`${cat.name} Videos - HubTube`}
+                      alt={`${cat.name} Videos - IndianSexVideo.tv`}
                       priority={idx < 4}
                     />
                   )}

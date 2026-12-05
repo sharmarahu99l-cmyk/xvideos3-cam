@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | HubTube - indiansexvideo.tv',
-  description: 'Terms of Service and User Agreement for HubTube (indiansexvideo.tv).',
+  title: 'Terms of Service | IndianSexVideo.tv - indiansexvideo.tv',
+  description: 'Terms of Service and User Agreement for IndianSexVideo.tv (indiansexvideo.tv).',
   alternates: { canonical: '/terms' },
 };
 
@@ -33,14 +33,14 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-white">1. Adult Age Requirement (18+)</h2>
           <p>
-            indiansexvideo.tv (&ldquo;HubTube&rdquo;) is an adult-oriented search and video indexing website. By accessing or using this website, you affirm under penalty of perjury that you are at least 18 years of age (or the age of legal majority in your jurisdiction) and that viewing sexually explicit material is legal in your community.
+            indiansexvideo.tv (&ldquo;IndianSexVideo.tv&rdquo;) is an adult-oriented search and video indexing website. By accessing or using this website, you affirm under penalty of perjury that you are at least 18 years of age (or the age of legal majority in your jurisdiction) and that viewing sexually explicit material is legal in your community.
           </p>
 </section>
 
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-white">2. Third-Party Content &amp; Embedded Streams</h2>
           <p>
-            HubTube acts solely as an automated search index and aggregator of publicly available third-party video embeds and API feeds. indiansexvideo.tv does not host, upload, store, or produce any video files on its servers. All videos remain hosted on their respective third-party platforms.
+            IndianSexVideo.tv acts solely as an automated search index and aggregator of publicly available third-party video embeds and API feeds. indiansexvideo.tv does not host, upload, store, or produce any video files on its servers. All videos remain hosted on their respective third-party platforms.
           </p>
         </section>
 

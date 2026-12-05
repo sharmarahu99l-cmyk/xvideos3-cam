@@ -26,7 +26,7 @@ const STOP_WORDS = new Set([
   'can', 'will', 'just', 'like', 'more', 'most', 'some', 'such', 'into', 'over',
   'after', 'before', 'between', 'under', 'again', 'further', 'then', 'once',
   'here', 'there', 'when', 'where', 'why', 'how', 'both', 'each', 'few', 'other',
-  'only', 'own', 'same', 'than', 'too', 'very', 'hubtube', 'xvideos', 'eporner',
+  'only', 'own', 'same', 'than', 'too', 'very', 'indiansexvideo', 'xvideos', 'eporner',
 ]);
 
 export function normalizeTitleKey(title: string): string {

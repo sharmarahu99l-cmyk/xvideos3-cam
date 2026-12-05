@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: '18 U.S.C. § 2257 Compliance Statement | HubTube - indiansexvideo.tv',
+  title: '18 U.S.C. § 2257 Compliance Statement | IndianSexVideo.tv - indiansexvideo.tv',
   description: '18 U.S.C. 2257 Record-Keeping Requirements Compliance Statement for indiansexvideo.tv.',
   alternates: { canonical: '/2257' },
 };
@@ -32,7 +32,7 @@ export default function Compliance2257Page() {
         </h1>
 
         <p>
-          indiansexvideo.tv (&ldquo;HubTube&rdquo;) is not a producer (whether primary or secondary) of any of the visual content found on this website. All visual depictions indexed on indiansexvideo.tv are embedded from third-party content providers and adult tube platforms.
+          indiansexvideo.tv (&ldquo;IndianSexVideo.tv&rdquo;) is not a producer (whether primary or secondary) of any of the visual content found on this website. All visual depictions indexed on indiansexvideo.tv are embedded from third-party content providers and adult tube platforms.
         </p>
 
         <p>

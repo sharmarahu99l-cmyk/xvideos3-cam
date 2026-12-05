@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | HubTube - indiansexvideo.tv',
-  description: 'Privacy Policy and Cookie Disclosure for HubTube (indiansexvideo.tv).',
+  title: 'Privacy Policy | IndianSexVideo.tv - indiansexvideo.tv',
+  description: 'Privacy Policy and Cookie Disclosure for IndianSexVideo.tv (indiansexvideo.tv).',
   alternates: { canonical: '/privacy' },
 };
 

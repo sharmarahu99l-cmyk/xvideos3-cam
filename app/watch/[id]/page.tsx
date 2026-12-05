@@ -65,7 +65,7 @@ function buildWatchSeo(video: EpornerVideo | null, id: string) {
 
   const shouldIndex = !isGenericOrEmpty && !isSpam;
   const cleanTitle = (shouldIndex ? cleaned : `Video ${id}`).slice(0, 70);
-  const pageTitle = `${cleanTitle} | HubTube`;
+  const pageTitle = `${cleanTitle} | IndianSexVideo.tv`;
 
   const rawDetails = (video?.description || video?.keywords || '')
     .replace(/@\w+/g, '')
@@ -74,8 +74,8 @@ function buildWatchSeo(video: EpornerVideo | null, id: string) {
   const detailSnippet = rawDetails ? ` Tags: ${rawDetails.slice(0, 120)}.` : '';
   const durationLabel = video?.length_min ? ` (${video.length_min})` : '';
   const metaDescription = shouldIndex
-    ? `Watch ${cleanTitle}${durationLabel} in HD on HubTube.${detailSnippet}`.trim()
-    : 'Watch HD video on HubTube.';
+    ? `Watch ${cleanTitle}${durationLabel} in HD on IndianSexVideo.tv.${detailSnippet}`.trim()
+    : 'Watch HD video on IndianSexVideo.tv.';
   const thumbUrl = video?.default_thumb?.src || video?.thumbs?.[0]?.src || '';
 
   return { cleanTitle, pageTitle, metaDescription, thumbUrl, shouldIndex };
@@ -123,7 +123,7 @@ export async function generateMetadata({
       title: pageTitle,
       description: metaDescription,
       url: canonicalUrl,
-      siteName: 'HubTube',
+      siteName: 'IndianSexVideo.tv',
       type: 'video.other',
       images: thumbUrl ? [{ url: thumbUrl, alt: cleanTitle }] : undefined,
     },

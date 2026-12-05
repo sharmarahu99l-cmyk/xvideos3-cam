@@ -373,12 +373,12 @@ export default function HomeClient({
       if (urlQuery.trim()) {
         trackUserInterest([urlQuery.trim()]);
         if (!isSubListingRoute) {
-          document.title = `${urlQuery} Videos (Page ${urlPage}) | HubTube - IndianSexVideo HD`;
+          document.title = `${urlQuery} Videos (Page ${urlPage}) | IndianSexVideo.tv - IndianSexVideo HD`;
         }
       } else if (urlPage > 1 && !isSubListingRoute) {
-        document.title = `Trending Desi Videos, Viral MMS & HD Porn - Page ${urlPage} | HubTube IndianSexVideo`;
+        document.title = `Trending Desi Videos, Viral MMS & HD Porn - Page ${urlPage} | IndianSexVideo.tv IndianSexVideo`;
       } else if (!isSubListingRoute) {
-        document.title = 'Desi Videos, Viral Desi MMS, Hindi Audio Bhabhi & Free HD Porn | HubTube IndianSexVideo';
+        document.title = 'Desi Videos, Viral Desi MMS, Hindi Audio Bhabhi & Free HD Porn | IndianSexVideo.tv IndianSexVideo';
       }
 
       const history = getWatchHistory(5).filter(validThumb);
@@ -638,7 +638,7 @@ export default function HomeClient({
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
       <header className="bg-[#111] sticky top-0 z-50 p-3 border-b border-gray-800">
         <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto">
-          <Link prefetch={false} href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="HubTube">
+          <Link prefetch={false} href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="IndianSexVideo.tv">
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">H</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-white">UB</span>
             <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">T</span>
@@ -940,7 +940,7 @@ export default function HomeClient({
             Popular Desi Videos, Viral MMS &amp; HD Categories
           </h2>
           <p className="text-xs text-gray-400 mb-4 leading-relaxed">
-            HubTube (indiansexvideo.tv) indexes thousands of new Desi videos, viral Desi MMS, Indian bhabhi, aunty, Pakistani MMS, and 4K 60fps videos updated every hour.
+            IndianSexVideo.tv (indiansexvideo.tv) indexes thousands of new Desi videos, viral Desi MMS, Indian bhabhi, aunty, Pakistani MMS, and 4K 60fps videos updated every hour.
           </p>
           <div className="flex flex-wrap gap-2 mb-8">
             {SEO_DESI_HUB_LINKS.map((term, idx) => (
@@ -974,7 +974,7 @@ export default function HomeClient({
               </Link>
             </div>
             <p className="text-gray-500">
-              © {new Date().getFullYear()} indiansexvideo.tv (HubTube) • 18+ Adults Only • RTA-5042-1996-1400-1577-RTA
+              © {new Date().getFullYear()} indiansexvideo.tv (IndianSexVideo.tv) • 18+ Adults Only • RTA-5042-1996-1400-1577-RTA
             </p>
           </div>
         </footer>

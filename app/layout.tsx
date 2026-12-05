@@ -7,23 +7,23 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://indiansexvideo.tv'),
-  applicationName: 'HubTube',
+  applicationName: 'IndianSexVideo.tv',
   title: {
-    default: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
-    template: '%s | HubTube',
+    default: 'IndianSexVideo.tv — Indian & Desi HD Sex Videos & Viral Desi MMS',
+    template: '%s | IndianSexVideo.tv',
   },
   description:
-    'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on HubTube.',
+    'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on IndianSexVideo.tv.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    siteName: 'HubTube',
+    siteName: 'IndianSexVideo.tv',
     type: 'website',
     url: 'https://indiansexvideo.tv/',
-    title: 'HubTube — Indian & Desi HD Sex Videos & Viral Desi MMS',
+    title: 'IndianSexVideo.tv — Indian & Desi HD Sex Videos & Viral Desi MMS',
     description:
-      'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on HubTube.',
+      'Watch curated HD Indian and Desi sex videos, viral Desi MMS, Indian amateur, Bhabhi, and Telugu clips streaming free on IndianSexVideo.tv.',
   },
   other: {
     RATING: 'RTA-5042-1996-1400-1577-RTA',
@@ -43,8 +43,8 @@ export default function RootLayout({
       {
         '@type': 'WebSite',
         '@id': 'https://indiansexvideo.tv/#website',
-        name: 'HubTube',
-        alternateName: ['HubTube TV', 'HubTube Desi'],
+        name: 'IndianSexVideo.tv',
+        alternateName: ['Indian Sex Video', 'IndianSexVideo', 'indiansexvideo.tv'],
         url: 'https://indiansexvideo.tv/',
         publisher: { '@id': 'https://indiansexvideo.tv/#organization' },
         potentialAction: {
@@ -56,7 +56,7 @@ export default function RootLayout({
       {
         '@type': 'Organization',
         '@id': 'https://indiansexvideo.tv/#organization',
-        name: 'HubTube',
+        name: 'IndianSexVideo.tv',
         url: 'https://indiansexvideo.tv/',
         logo: 'https://indiansexvideo.tv/icon',
       },

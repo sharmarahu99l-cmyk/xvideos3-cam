@@ -14,7 +14,7 @@ export default function HubTubePlayer({ id, title }: HubTubePlayerProps) {
       <iframe
         key={`main-embed-${id}`}
         src={embedSrc}
-        title={title || 'HubTube Video Player'}
+        title={title || 'IndianSexVideo.tv Video Player'}
         className="w-full h-full border-0"
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         allowFullScreen

@@ -60,7 +60,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${seo.metaTitle}${pageSuffix}`,
       description: seo.metaDescription,
-      siteName: 'HubTube',
+      siteName: 'IndianSexVideo.tv',
       type: 'website',
       url: `https://indiansexvideo.tv/category/${slug}${page > 1 ? `?page=${page}` : ''}`,
     },
@@ -97,7 +97,7 @@ export default async function CategoryPage({
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'HubTube',
+        name: 'IndianSexVideo.tv',
         item: 'https://indiansexvideo.tv/',
       },
       {
@@ -145,7 +145,7 @@ export default async function CategoryPage({
       <main className="max-w-7xl mx-auto px-4 py-6">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-3 flex items-center gap-2">
           <Link prefetch={false} href="/" className="hover:text-[#FF9900] transition">
-            HubTube
+            IndianSexVideo.tv
           </Link>
           <span>/</span>
           <span className="text-[#FF9900] font-semibold">{seo.titleHeading}</span>

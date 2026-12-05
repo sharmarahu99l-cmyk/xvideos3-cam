@@ -121,8 +121,8 @@ export function formatCategorySeo(rawLabel: string) {
   return {
     label: cleanLabel,
     titleHeading,
-    metaTitle: `${titleHeading} - HubTube`,
-    metaDescription: `${lowerPhrase} Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn.`,
+    metaTitle: `${titleHeading} - IndianSexVideo.tv`,
+    metaDescription: `${lowerPhrase} Indiansexvideo.tv . IndianSexVideo.tv is the #1 resource for high quality desi porn.`,
   };
 }
 
@@ -133,10 +133,10 @@ export function buildPornstarSeoCopy(name: string, page: number = 1) {
 
   return {
     displayName: cleanName,
-    metaTitle: `${cleanName} Videos - HubTube${pageSuffix}`,
-    metaDescription: `${lowerName} videos Indiansexvideo.tv . HubTube is the #1 resource for high quality desi porn.`,
+    metaTitle: `${cleanName} Videos - IndianSexVideo.tv${pageSuffix}`,
+    metaDescription: `${lowerName} videos Indiansexvideo.tv . IndianSexVideo.tv is the #1 resource for high quality desi porn.`,
     articleParagraphs: [
-      `Watch ${cleanName} HD videos on HubTube (indiansexvideo.tv), featuring full-length scenes and trending Desi releases.`,
+      `Watch ${cleanName} HD videos on IndianSexVideo.tv (indiansexvideo.tv), featuring full-length scenes and trending Desi releases.`,
       `Browse updated ${cleanName} videos and related Indian categories with fast mobile and desktop playback.`,
     ],
   };

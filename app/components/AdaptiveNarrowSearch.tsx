@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
-const STORAGE_KEY = 'hubtube_clicked_tags_v1';
+const STORAGE_KEY = 'isv_clicked_tags_v1';
 
 const STOP_WORDS = new Set([
   'with', 'from', 'that', 'this', 'have', 'your', 'more', 'free', 'full',
