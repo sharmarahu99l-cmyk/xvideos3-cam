@@ -48,11 +48,7 @@ export default function CategoriesClient({
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
-            <span className="text-[#FF9900]">H</span>
-            <span className="text-white">UB</span>
-            <span className="text-[#FF9900]">T</span>
-            <span className="text-white">UBE</span>
-          </Link>
+            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
 
           <input
             type="text"

@@ -24,6 +24,7 @@ export default function SiteFooter() {
         <Link prefetch={false} href="/dmca" className="hover:text-[#FF9900] transition">
           DMCA
         </Link>
+            <Link prefetch={false} href="/how-to-safely-stream-adult-videos-online" className="hover:text-[#FF9900] transition">Safe Streaming Guide</Link>
         <Link prefetch={false} href="/2257" className="hover:text-[#FF9900] transition">
           18 U.S.C. § 2257
         </Link>

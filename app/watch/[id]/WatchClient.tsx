@@ -441,11 +441,7 @@ export default function WatchClient({
           </Link>
 
           <Link prefetch={false} href="/" onClick={scrollTopNow} className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter shrink-0" aria-label="IndianSexVideo.tv">
-            <span className="text-[#FF9900]">H</span>
-            <span className="text-white">UB</span>
-            <span className="text-[#FF9900]">T</span>
-            <span className="text-white">UBE</span>
-          </Link>
+            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
         </div>
       </header>
 

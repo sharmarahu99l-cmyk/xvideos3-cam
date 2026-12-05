@@ -1,3 +1,4 @@
+import SiteFooter from '../components/SiteFooter';
 import ExoNativeAd from '../components/ExoNativeAd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -15,11 +16,7 @@ export default function HowToSafelyStreamAdultVideosOnlinePage() {
       <header className="bg-[#111] px-4 py-3 border-b border-gray-800">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
-            <span className="text-[#FF9900]">H</span>
-            <span className="text-white">UB</span>
-            <span className="text-[#FF9900]">T</span>
-            <span className="text-white">UBE</span>
-          </Link>
+            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
           <Link prefetch={false} href="/" className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition">
             ← Home
           </Link>
@@ -61,7 +58,7 @@ export default function HowToSafelyStreamAdultVideosOnlinePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-bold text-white">You get viruses from visiting porn sites, don’t you?</h2>
+          <h2 className="text-lg font-bold text-white">How Browser Sandboxing Protects You From Malware</h2>
           <p>
             Loading a modern streaming page in an updated browser does not infect a device with a virus. Current versions of Chrome, Safari, Firefox, and Edge run each browser tab inside an isolated sandbox. That sandbox prevents web page scripts from reading local files or writing executable programs to your hard drive on their own.
           </p>
@@ -205,7 +202,9 @@ export default function HowToSafelyStreamAdultVideosOnlinePage() {
             If you have questions about how we handle content indexing, privacy, or age restrictions, get in touch with us through the published Terms, Privacy, or DMCA channels on <code>indiansexvideo.tv</code>.
           </p>
         </section>
+        <ExoNativeAd position="mid" />
       </main>
+      <SiteFooter />
     </div>
   );
 }

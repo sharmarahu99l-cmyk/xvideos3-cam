@@ -640,11 +640,7 @@ export default function HomeClient({
       <header className="bg-[#111] sticky top-0 z-50 p-3 border-b border-gray-800">
         <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto">
           <Link prefetch={false} href="/" onClick={scrollTopNow} className="flex items-center gap-0.5 shrink-0" aria-label="IndianSexVideo.tv">
-            <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">H</span>
-            <span className="text-2xl sm:text-3xl md:text-4xl font-black text-white">UB</span>
-            <span className="text-2xl sm:text-3xl md:text-4xl font-black text-[#FF9900]">T</span>
-            <span className="text-2xl sm:text-3xl md:text-4xl font-black text-white">UBE</span>
-          </Link>
+            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
 
           <div ref={searchWrapRef} className="relative flex-1 max-w-xl mx-1 sm:mx-2">
             <form onSubmit={handleSearch} className="relative flex items-center">

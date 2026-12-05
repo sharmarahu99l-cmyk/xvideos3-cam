@@ -747,10 +747,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
           </Link>
 
           <div className="flex items-center gap-0.5 text-base font-black tracking-tight drop-shadow">
-            <span className="text-[#FF9900]">H</span>
-            <span className="text-white">UB</span>
-            <span className="text-[#FF9900]">REELS</span>
-          </div>
+            <span className="text-white">Desi</span><span className="text-[#FF9900]">Reels</span></div>
 
           <Link prefetch={false}
             href="/history"
