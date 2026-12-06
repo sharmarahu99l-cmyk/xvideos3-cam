@@ -260,6 +260,8 @@ function sendPlayerCommand(
 ) {
   if (!iframe?.contentWindow) return;
   const vol = cmd === 'mute' ? 0 : 100;
+  const volFloat = cmd === 'mute' ? 0 : 1;
+  const isMutedFlag = cmd === 'mute';
   const messages =
     cmd === 'play' || cmd === 'pause'
       ? [
@@ -272,8 +274,10 @@ function sendPlayerCommand(
           { method: cmd },
           { command: cmd },
           { action: cmd },
+          { method: 'setMuted', value: isMutedFlag },
           { method: 'setVolume', value: vol },
           { command: 'volume', value: vol },
+          { action: 'volume', volume: volFloat, muted: isMutedFlag },
           { event: 'command', func: cmd === 'unmute' ? 'unMute' : 'mute', args: [] },
         ];
 
@@ -462,17 +466,44 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
     return () => clearInterval(timer);
   }, [activeIndex, videos, isScrubbing]);
 
-  // Enforce mute/unmute state on the active player
+  // Enforce mute/unmute state across the entire Reels session & sync with player messages
   useEffect(() => {
     const cmd = isUnmuted ? 'unmute' : 'mute';
     sendPlayerCommand(activeIframeRef.current, cmd);
-    const t1 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 450);
-    const t2 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 1200);
+    const t1 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 300);
+    const t2 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 800);
+    const t3 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 1500);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
     };
-  }, [isUnmuted, activeIndex, seekVersion]);
+  }, [isUnmuted, activeIndex, seekVersion, activeCategory]);
+
+  useEffect(() => {
+    const onPlayerMessage = (event: MessageEvent) => {
+      if (!event.origin || !event.origin.includes('eporner.com')) return;
+      let payload: Record<string, unknown> | null = null;
+      if (typeof event.data === 'object' && event.data !== null) {
+        payload = event.data as Record<string, unknown>;
+      } else if (typeof event.data === 'string') {
+        try {
+          const parsed = JSON.parse(event.data);
+          if (typeof parsed === 'object' && parsed !== null) payload = parsed;
+        } catch {}
+      }
+      if (!payload) return;
+      if (typeof payload.muted === 'boolean') {
+        const nextUnmuted = !payload.muted;
+        setIsUnmuted(nextUnmuted);
+        try {
+          localStorage.setItem(UNMUTED_PREF_KEY, String(nextUnmuted));
+        } catch {}
+      }
+    };
+    window.addEventListener('message', onPlayerMessage);
+    return () => window.removeEventListener('message', onPlayerMessage);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -947,41 +978,8 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                   <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/75 to-transparent pointer-events-none z-20" />
                   <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none z-20" />
 
-                  {/* Compact Right-Side Reels Action Rail (Sound, Like, Share only) */}
-                  <div className="absolute right-2.5 bottom-16 z-30 flex flex-col items-center gap-3">
-                    {/* Small Unmute / Sound On Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => toggleGlobalSound(e)}
-                      aria-label={isUnmuted ? 'Mute reels' : 'Unmute reels'}
-                      className="flex flex-col items-center gap-0.5 cursor-pointer group"
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition ${
-                          isUnmuted
-                            ? 'bg-[#FF9900] border-[#FF9900] text-black shadow-md'
-                            : 'bg-black/55 border-white/25 text-white group-hover:border-[#FF9900]'
-                        }`}
-                      >
-                        {isUnmuted ? (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                          </svg>
-                        ) : (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                            <line x1="23" y1="9" x2="17" y2="15" />
-                            <line x1="17" y1="9" x2="23" y2="15" />
-                          </svg>
-                        )}
-                      </div>
-                      <span className="text-[9px] font-bold drop-shadow">
-                        {isUnmuted ? 'Sound' : 'Unmute'}
-                      </span>
-                    </button>
-
+                  {/* Compact Right-Side Reels Action Rail (Like, Share, Bottom Sound Sync) */}
+                  <div className="absolute right-2.5 bottom-14 z-30 flex flex-col items-center gap-3">
                     {/* Small Like Button */}
                     <button
                       type="button"
@@ -1022,6 +1020,39 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                         </svg>
                       </div>
                       <span className="text-[9px] font-bold drop-shadow">Share</span>
+                    </button>
+
+                    {/* Bottom-Synced Global Unmute / Mute Button */}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleGlobalSound(e)}
+                      aria-label={isUnmuted ? 'Mute all reels' : 'Unmute all reels'}
+                      className="flex flex-col items-center gap-0.5 cursor-pointer group"
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition ${
+                          isUnmuted
+                            ? 'bg-[#FF9900] border-[#FF9900] text-black shadow-md'
+                            : 'bg-black/70 border-white/30 text-white group-hover:border-[#FF9900]'
+                        }`}
+                      >
+                        {isUnmuted ? (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <line x1="23" y1="9" x2="17" y2="15" />
+                            <line x1="17" y1="9" x2="23" y2="15" />
+                          </svg>
+                        )}
+                      </div>
+                      <span className="text-[9px] font-bold drop-shadow">
+                        {isUnmuted ? 'Sound On' : 'Unmute'}
+                      </span>
                     </button>
                   </div>
 
