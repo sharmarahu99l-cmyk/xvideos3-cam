@@ -731,6 +731,17 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
       ? '🔥 FOR YOU'
       : `🔥 ${activeCategory.toUpperCase()}`;
 
+  
+  const syncNativeVideoMute = (el: HTMLVideoElement | null) => {
+    if (!el) return;
+    let prefUnmuted = false;
+    try {
+      prefUnmuted = localStorage.getItem(UNMUTED_PREF_KEY) === '1';
+    } catch {}
+    el.muted = !prefUnmuted;
+    if (prefUnmuted && el.volume === 0) el.volume = 1;
+  };
+
   return (
     <div className="relative h-[100dvh] w-full bg-black text-white overflow-hidden select-none">
       {/* Sleek Top Overlay */}
