@@ -15,6 +15,7 @@ export default function SiteFooter() {
         </p>
       </div>
       <nav aria-label="Legal and compliance links" className="flex flex-wrap items-center gap-4">
+        <Link prefetch={false} href="/web-series" className="hover:text-[#FF9900] transition">18+ Web Series</Link>
         <Link prefetch={false} href="/terms" className="hover:text-[#FF9900] transition">
           Terms
         </Link>
