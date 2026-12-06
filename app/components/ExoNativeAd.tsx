@@ -8,6 +8,7 @@ declare global {
   }
 }
 
+function cleanUnparsedTemplates(root: HTMLElement) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n = w.nextNode(); while (n) { if (n.nodeValue && /\{\{[^}]+\}\}/.test(n.nodeValue)) n.nodeValue = ""; n = w.nextNode(); } }
 export type ExoSlotPosition = 'top' | 'infeed' | 'mid' | 'bottom';
 
 export default function ExoNativeAd({
@@ -31,7 +32,7 @@ export default function ExoNativeAd({
     }
 
     window.AdProvider = window.AdProvider || [];
-    window.AdProvider.push({ serve: {} });
+    window.AdProvider.push({ serve: {} }); const el = document.getElementById(`exo-slot-${position}`); const t = window.setTimeout(() => { if (el) cleanUnparsedTemplates(el); }, 1200); return () => window.clearTimeout(t);
   }, []);
 
   const spacingMap: Record<ExoSlotPosition, string> = {

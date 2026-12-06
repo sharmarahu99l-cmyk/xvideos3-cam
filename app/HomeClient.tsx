@@ -905,9 +905,7 @@ export default function HomeClient({
               )}
             </>
           )}
-        </div>
-
-        {/* Crawlable Bottom Pagination */}
+        </div>        {/* Crawlable Bottom Pagination */}
         <div className="mt-10">
           {renderPaginationBar()}
         </div>

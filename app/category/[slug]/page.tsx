@@ -67,6 +67,7 @@ export async function generateMetadata({
   };
 }
 
+function getCategorySeoIntro(s: string) { const l = decodeURIComponent(s).replace(/[-_]+/g, " ").trim() || "Indian & Desi"; return `Watch curated ${l} HD videos, viral Desi MMS clips, and full scenes streaming free on IndianSexVideo.tv.`; }
 export default async function CategoryPage({
   params,
   searchParams,
@@ -151,6 +152,7 @@ export default async function CategoryPage({
           <h1 className="text-2xl sm:text-3xl font-black text-white">
             {seo.titleHeading}{page > 1 ? ` - Page ${page}` : ''}
           </h1>
+          <p className="mt-2 max-w-3xl text-xs sm:text-sm text-gray-400 leading-relaxed">{getCategorySeoIntro(slug)}</p>
       <ExoNativeAd position="infeed" />
           <p className="mt-1.5 text-sm text-gray-300">
             {seo.metaDescription}

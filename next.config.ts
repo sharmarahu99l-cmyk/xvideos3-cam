@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() { return [{ source: "/:path*", has: [{ type: "host", value: "www.indiansexvideo.tv" }], destination: "https://indiansexvideo.tv/:path*", permanent: true }, { source: "/hubtubeinc", destination: "/", permanent: true }]; },
   async headers() {
     return [
       {
