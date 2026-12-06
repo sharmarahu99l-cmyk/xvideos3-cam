@@ -969,9 +969,8 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
               : 0;
 
             const muteFlag = isUnmuted ? '0' : '1';
-            const epornerEmbedUrl = `https://www.eporner.com/embed/${encodeURIComponent(
-              v.id
-            )}/?autoplay=1&autostart=1&mute=${muteFlag}&muted=${muteFlag}`;
+            const cleanEmbedId = v.id.replace(/^ep_/, '');
+            const epornerEmbedUrl = `https://www.eporner.com/embed/${encodeURIComponent(cleanEmbedId)}/?autoplay=1&autostart=1&mute=${muteFlag}&muted=${muteFlag}`;
 
             return (
               <section
@@ -992,12 +991,13 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                     className="absolute inset-0 w-full h-full object-cover"
                   />
 
-                  {/* Active Stream Player (Direct CDN MP4 for 100% persistent audio across swipes, Iframe fallback) */}
+                  {/* Active Stream Player (Direct CDN MP4 with no-referrer for global audio sync + clean Iframe fallback) */}
                   {isActive && (
                     <div className="absolute inset-0 z-10 overflow-hidden bg-black flex items-center justify-center">
                       {resolvedMp4Map[v.id] && !iframeFallbackIds[v.id] ? (
                         <video
                           ref={(el) => {
+                            if (el) el.setAttribute('referrerpolicy', 'no-referrer');
                             if (isActive) activeVideoRef.current = el;
                           }}
                           key={`native-reel-${v.id}`}
@@ -1034,7 +1034,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                           }}
                           className="w-full h-full object-contain bg-black"
                         />
-                      ) : iframeFallbackIds[v.id] ? (
+                      ) : (
                         <iframe
                           ref={(el) => {
                             if (isActive) activeIframeRef.current = el;
@@ -1046,11 +1046,11 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                             sendPlayerCommand(e.currentTarget, 'play');
                             sendPlayerCommand(e.currentTarget, isUnmuted ? 'unmute' : 'mute');
                           }}
-                          sandbox="allow-scripts allow-same-origin allow-presentation"
+                          allowFullScreen
                           className="w-full h-full border-0"
                           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                         />
-                      ) : null}
+                      )}
                     </div>
                   )}
 
