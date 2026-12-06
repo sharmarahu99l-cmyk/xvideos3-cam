@@ -419,6 +419,8 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
   const feedRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
   const activeIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const activeVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [iframeFallbackIds, setIframeFallbackIds] = useState<Record<string, boolean>>({});
   const loadingMoreRef = useRef<boolean>(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const suggestAbortRef = useRef<AbortController | null>(null);
@@ -466,17 +468,23 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
     return () => clearInterval(timer);
   }, [activeIndex, videos, isScrubbing]);
 
-  // Enforce mute/unmute state across the entire Reels session & sync with player messages
+  // Enforce mute/unmute state directly on native HTML5 <video> AND fallback iframe across all reels
   useEffect(() => {
+    const vid = activeVideoRef.current;
+    if (vid) {
+      vid.muted = !isUnmuted;
+      if (isUnmuted) {
+        if (vid.volume === 0) vid.volume = 1;
+        vid.play().catch(() => {});
+      }
+    }
     const cmd = isUnmuted ? 'unmute' : 'mute';
     sendPlayerCommand(activeIframeRef.current, cmd);
-    const t1 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 300);
-    const t2 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 800);
-    const t3 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 1500);
+    const t1 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 350);
+    const t2 = setTimeout(() => sendPlayerCommand(activeIframeRef.current, cmd), 900);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
-      clearTimeout(t3);
     };
   }, [isUnmuted, activeIndex, seekVersion, activeCategory]);
 
@@ -639,6 +647,13 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
     try {
       localStorage.setItem(UNMUTED_PREF_KEY, String(nextUnmuted));
     } catch {}
+    if (activeVideoRef.current) {
+      activeVideoRef.current.muted = !nextUnmuted;
+      if (nextUnmuted) {
+        if (activeVideoRef.current.volume === 0) activeVideoRef.current.volume = 1;
+        activeVideoRef.current.play().catch(() => {});
+      }
+    }
     sendPlayerCommand(activeIframeRef.current, nextUnmuted ? 'unmute' : 'mute');
     setToast(nextUnmuted ? '🔊 Sound On' : '🔇 Muted');
     setTimeout(() => setToast(''), 1500);
@@ -953,24 +968,60 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                     className="absolute inset-0 w-full h-full object-cover"
                   />
 
-                  {/* Active Sandboxed Stream Player */}
+                  {/* Active Stream Player (Native MP4 first for global audio sync, Iframe fallback) */}
                   {isActive && (
-                    <div className="absolute inset-0 z-10 overflow-hidden bg-black">
-                      <iframe
-                        ref={(el) => {
-                          if (isActive) activeIframeRef.current = el;
-                        }}
-                        key={`ep-reel-${v.id}-${isUnmuted ? 'u' : 'm'}`}
-                        src={epornerEmbedUrl}
-                        title={v.title}
-                        onLoad={(e) => {
-                          sendPlayerCommand(e.currentTarget, 'play');
-                          sendPlayerCommand(e.currentTarget, isUnmuted ? 'unmute' : 'mute');
-                        }}
-                        sandbox="allow-scripts allow-same-origin allow-presentation"
-                        className="w-full h-full border-0"
-                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                      />
+                    <div className="absolute inset-0 z-10 overflow-hidden bg-black flex items-center justify-center">
+                      {!iframeFallbackIds[v.id] ? (
+                        <video
+                          ref={(el) => {
+                            if (isActive) activeVideoRef.current = el;
+                          }}
+                          key={`native-reel-${v.id}`}
+                          src={`/api/reel-stream/${encodeURIComponent(v.id)}`}
+                          poster={v.default_thumb.src}
+                          autoPlay
+                          loop
+                          playsInline
+                          controls
+                          muted={!isUnmuted}
+                          onLoadedMetadata={(e) => {
+                            const el = e.currentTarget;
+                            el.muted = !isUnmuted;
+                            if (isUnmuted && el.volume === 0) el.volume = 1;
+                            el.play().catch(() => {});
+                          }}
+                          onVolumeChange={(e) => {
+                            const el = e.currentTarget;
+                            const nowUnmuted = !el.muted && el.volume > 0;
+                            if (nowUnmuted !== isUnmuted) {
+                              setIsUnmuted(nowUnmuted);
+                              try {
+                                localStorage.setItem(UNMUTED_PREF_KEY, String(nowUnmuted));
+                              } catch {}
+                            }
+                          }}
+                          onError={() => {
+                            setIframeFallbackIds((prev) => ({ ...prev, [v.id]: true }));
+                          }}
+                          className="w-full h-full object-contain bg-black"
+                        />
+                      ) : (
+                        <iframe
+                          ref={(el) => {
+                            if (isActive) activeIframeRef.current = el;
+                          }}
+                          key={`ep-reel-${v.id}-${isUnmuted ? 'u' : 'm'}`}
+                          src={epornerEmbedUrl}
+                          title={v.title}
+                          onLoad={(e) => {
+                            sendPlayerCommand(e.currentTarget, 'play');
+                            sendPlayerCommand(e.currentTarget, isUnmuted ? 'unmute' : 'mute');
+                          }}
+                          sandbox="allow-scripts allow-same-origin allow-presentation"
+                          className="w-full h-full border-0"
+                          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                        />
+                      )}
                     </div>
                   )}
 

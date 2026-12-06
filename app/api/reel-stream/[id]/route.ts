@@ -21,13 +21,73 @@ function pickBestMp4FromDefinitions(
   );
   if (mp4s.length === 0) return null;
 
-  // Prefer fast mobile/HD 480p or 720p first so Reels start playing immediately
   const preferredQualities = ['480', '720', '360', '240', '1080'];
   for (const q of preferredQualities) {
     const match = mp4s.find((d) => String(d.quality || '').includes(q));
     if (match?.videoUrl) return match.videoUrl.replace(/\\\//g, '/');
   }
   return mp4s[0].videoUrl!.replace(/\\\//g, '/');
+}
+
+async function resolveEpornerMp4(rawId: string): Promise<{ url: string; referer: string } | null> {
+  const cleanId = rawId.replace(/^ep_/, '');
+  const embedUrl = `https://www.eporner.com/embed/${encodeURIComponent(cleanId)}/`;
+
+  try {
+    const res = await fetch(embedUrl, {
+      headers: { ...BROWSER_HEADERS, Referer: 'https://www.eporner.com/' },
+      signal: AbortSignal.timeout(5000),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+
+    // Check direct MP4 links inside embed HTML / player config
+    const mp4Matches = html.match(/https?:\/\/[^"'\s\\]+\.mp4(?:\?[^"'\s\\]*)?/gi);
+    if (mp4Matches && mp4Matches.length > 0) {
+      const sorted = [...mp4Matches].sort((a, b) => {
+        const score = (u: string) => (u.includes('480p') ? 3 : u.includes('720p') ? 2 : u.includes('360p') ? 1 : 0);
+        return score(b) - score(a);
+      });
+      return {
+        url: sorted[0].replace(/\\\//g, '/').replace(/\\u0026/g, '&'),
+        referer: embedUrl,
+      };
+    }
+
+    // Check Eporner JSON xhr player config endpoint if referenced
+    const hashMatch = html.match(/vid\s*=\s*['"]([a-zA-Z0-9]+)['"][\s\S]{0,400}?hash\s*=\s*['"]([a-f0-9]+)['"]/i);
+    if (hashMatch?.[1] && hashMatch?.[2]) {
+      const xhrUrl = `https://www.eporner.com/xhr/video/${hashMatch[1]}?hash=${hashMatch[2]}&domain=www.eporner.com&fallback=false&embed=true&supportedFormats=mp4`;
+      const xhrRes = await fetch(xhrUrl, {
+        headers: {
+          ...BROWSER_HEADERS,
+          Referer: embedUrl,
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        signal: AbortSignal.timeout(5000),
+        cache: 'no-store',
+      });
+      if (xhrRes.ok) {
+        const json = await xhrRes.json();
+        const mp4Obj = json?.sources?.mp4;
+        if (mp4Obj && typeof mp4Obj === 'object') {
+          const keys = Object.keys(mp4Obj);
+          const pickKey =
+            keys.find((k) => k.includes('480')) ||
+            keys.find((k) => k.includes('720')) ||
+            keys.find((k) => k.includes('360')) ||
+            keys[0];
+          const srcUrl = pickKey ? mp4Obj[pickKey]?.src : null;
+          if (typeof srcUrl === 'string' && srcUrl.startsWith('http')) {
+            return { url: srcUrl, referer: embedUrl };
+          }
+        }
+      }
+    }
+  } catch {}
+
+  return null;
 }
 
 async function resolveRedTubeMp4(rawId: string): Promise<{ url: string; referer: string } | null> {
@@ -37,26 +97,23 @@ async function resolveRedTubeMp4(rawId: string): Promise<{ url: string; referer:
   try {
     const res = await fetch(pageUrl, {
       headers: { ...BROWSER_HEADERS, Referer: 'https://www.redtube.com/' },
+      signal: AbortSignal.timeout(5000),
       cache: 'no-store',
     });
     if (!res.ok) return null;
     const html = await res.text();
 
-    // Extract mediaDefinitions JSON array
     const defsMatch = html.match(/mediaDefinitions\s*[:=]\s*(\[[\s\S]*?\])\s*[,;]/);
     if (defsMatch?.[1]) {
       try {
         const parsed = JSON.parse(defsMatch[1]);
         if (Array.isArray(parsed)) {
           const picked = pickBestMp4FromDefinitions(parsed);
-          if (picked) {
-            return { url: picked, referer: 'https://www.redtube.com/' };
-          }
+          if (picked) return { url: picked, referer: 'https://www.redtube.com/' };
         }
       } catch {}
     }
 
-    // Fallback regex for escaped videoUrl
     const urlMatches = html.match(/"videoUrl"\s*:\s*"(https?:[^"]+\.mp4[^"]*)"/gi);
     if (urlMatches && urlMatches.length > 0) {
       for (const m of urlMatches) {
@@ -85,6 +142,7 @@ async function resolvePornhubMp4(rawId: string): Promise<{ url: string; referer:
         Referer: 'https://www.pornhub.com/',
         Cookie: 'accessAgeDisclaimerPH=1; accessAgeDisclaimerUK=1',
       },
+      signal: AbortSignal.timeout(5000),
       cache: 'no-store',
     });
     if (!res.ok) return null;
@@ -95,7 +153,6 @@ async function resolvePornhubMp4(rawId: string): Promise<{ url: string; referer:
       try {
         const parsed = JSON.parse(defsMatch[1]);
         if (Array.isArray(parsed)) {
-          // Check if videoUrl is a direct MP4 or a get_media JSON endpoint
           const direct = pickBestMp4FromDefinitions(parsed);
           if (direct && direct.includes('.mp4')) {
             return { url: direct, referer: 'https://www.pornhub.com/' };
@@ -111,15 +168,14 @@ async function resolvePornhubMp4(rawId: string): Promise<{ url: string; referer:
                 Referer: pageUrl,
                 'X-Requested-With': 'XMLHttpRequest',
               },
+              signal: AbortSignal.timeout(5000),
               cache: 'no-store',
             });
             if (apiRes.ok) {
               const mediaList = await apiRes.json();
               if (Array.isArray(mediaList)) {
                 const resolved = pickBestMp4FromDefinitions(mediaList);
-                if (resolved) {
-                  return { url: resolved, referer: 'https://www.pornhub.com/' };
-                }
+                if (resolved) return { url: resolved, referer: 'https://www.pornhub.com/' };
               }
             }
           }
@@ -141,8 +197,10 @@ async function resolveStream(id: string): Promise<{ url: string; referer: string
   let resolved: { url: string; referer: string } | null = null;
   if (id.startsWith('ph_')) {
     resolved = await resolvePornhubMp4(id);
-  } else {
+  } else if (id.startsWith('rt_')) {
     resolved = await resolveRedTubeMp4(id);
+  } else {
+    resolved = await resolveEpornerMp4(id);
   }
 
   if (resolved) {
