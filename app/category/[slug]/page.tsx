@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../../lib/fastFetch";
 import { buildCategorySeoPackage } from "../../lib/categorySeo";
 import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
@@ -87,9 +88,6 @@ export default async function CategoryPage({
   if (isInvalidCategoryRequest(slug, page)) notFound();
   if (isInvalidCategoryRequest(slug, page)) notFound();
   const videos = await searchUnifiedVideos(queryTerm, page, 30, '');
-  if (!videos || videos.length === 0) notFound();
-  if (!videos || videos.length === 0) notFound();
-  if (!videos || videos.length === 0) notFound();
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',

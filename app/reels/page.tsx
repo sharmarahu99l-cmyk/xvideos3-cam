@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../lib/fastFetch";
 import ReelsSeoBlock from "../../components/ReelsSeoBlock";
 import type { Metadata } from 'next';
 import ReelsClient, { type ReelVideo } from './ReelsClient';

@@ -1,4 +1,5 @@
 'use client';
+import { fastApiFetch } from "../lib/fastFetch";
 import ReelsVastAd from '../ReelsVastAd';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
@@ -303,12 +304,9 @@ async function fetchReelsFromEpornerApi(
   } catch {}
 
   try {
-    const direct = await fetch(
-      `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
+    const direct = await fastApiFetch(`https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
         query
-      )}&per_page=16&page=${pageNum}&order=${order}&lq=0&thumbsize=big&format=json`,
-      { cache: 'no-store' }
-    );
+      )}&per_page=16&page=${pageNum}&order=${order}&lq=0&thumbsize=big&format=json`, 1800);
     if (direct.ok) {
       const data = await direct.json();
       return Array.isArray(data?.videos)

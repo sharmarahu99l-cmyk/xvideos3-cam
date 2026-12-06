@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../../lib/fastFetch";
 import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
 import SiteFooter from '../../components/SiteFooter';

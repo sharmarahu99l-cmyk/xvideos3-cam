@@ -1,4 +1,5 @@
 'use client';
+import { fastApiFetch } from "../../lib/fastFetch";
 import ExoNativeAd from '../../components/ExoNativeAd';
 import SmartThumbnail from '../../components/SmartThumbnail';
 import VastPreRollPlayer from '../../VastPreRollPlayer';

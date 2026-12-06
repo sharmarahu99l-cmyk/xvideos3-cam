@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../../lib/fastFetch";
 import type { Metadata } from 'next';
 import HomeClient from '../../HomeClient';
 import { StoredVideo } from '../../lib/userPrefs';

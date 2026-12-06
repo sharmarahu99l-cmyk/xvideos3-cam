@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../../lib/fastFetch";
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleAuth } from 'google-auth-library';
 import {
@@ -14,10 +15,7 @@ const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'indiansexvideo992837465indexno
 
 async function getLatestVideoUrls(): Promise<string[]> {
   try {
-    const res = await fetch(
-      'https://www.eporner.com/api/v2/video/search/?query=desi&per_page=50&page=1&order=latest&lq=0&thumbsize=big&format=json',
-      { cache: 'no-store' }
-    );
+    const res = await fastApiFetch('https://www.eporner.com/api/v2/video/search/?query=desi&per_page=50&page=1&order=latest&lq=0&thumbsize=big&format=json', 1800);
     if (!res.ok) return [];
     const data = await res.json();
     const videos = Array.isArray(data?.videos) ? data.videos : [];

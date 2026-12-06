@@ -1,3 +1,4 @@
+import { fastApiFetch } from "../../lib/fastFetch";
 import { NextRequest, NextResponse } from 'next/server';
 
 export interface SearchHint {

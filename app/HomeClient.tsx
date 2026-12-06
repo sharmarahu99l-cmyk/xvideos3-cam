@@ -1,4 +1,5 @@
 'use client';
+import { fastApiFetch } from "./lib/fastFetch";
 import ExoNativeAd from './components/ExoNativeAd';
 import SmartThumbnail from './components/SmartThumbnail';
 import CategoryDirectory from './components/CategoryDirectory';
@@ -219,12 +220,9 @@ async function fetchRandomTopicReels(
   order: string
 ): Promise<TaggedReel[]> {
   try {
-    const direct = await fetch(
-      `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
+    const direct = await fastApiFetch(`https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
         topic
-      )}&per_page=8&page=${pageNum}&order=${encodeURIComponent(order)}&lq=1&thumbsize=big&format=json`,
-      { cache: 'no-store' }
-    );
+      )}&per_page=8&page=${pageNum}&order=${encodeURIComponent(order)}&lq=1&thumbsize=big&format=json`, 1800);
     if (direct.ok) {
       const data = await direct.json();
       if (Array.isArray(data.videos) && data.videos.length > 0) {
