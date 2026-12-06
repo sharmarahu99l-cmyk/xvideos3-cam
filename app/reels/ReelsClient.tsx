@@ -421,6 +421,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
   const activeIframeRef = useRef<HTMLIFrameElement | null>(null);
   const activeVideoRef = useRef<HTMLVideoElement | null>(null);
   const [iframeFallbackIds, setIframeFallbackIds] = useState<Record<string, boolean>>({});
+  const [resolvedMp4Map, setResolvedMp4Map] = useState<Record<string, string | null>>({});
   const loadingMoreRef = useRef<boolean>(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const suggestAbortRef = useRef<AbortController | null>(null);
@@ -467,6 +468,29 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
 
     return () => clearInterval(timer);
   }, [activeIndex, videos, isScrubbing]);
+
+  
+  useEffect(() => {
+    const candidates = [videos[activeIndex], videos[activeIndex + 1], videos[activeIndex + 2]].filter(Boolean);
+    for (const item of candidates) {
+      if (!item || item.id in resolvedMp4Map || iframeFallbackIds[item.id]) continue;
+      setResolvedMp4Map((prev) => ({ ...prev, [item.id]: '' }));
+      fetch(`/api/reel-stream/${encodeURIComponent(item.id)}?mode=json`)
+        .then((r) => (r.ok ? r.json() : { url: null }))
+        .then((data: { url?: string | null }) => {
+          if (data?.url && typeof data.url === 'string') {
+            setResolvedMp4Map((prev) => ({ ...prev, [item.id]: data.url! }));
+          } else {
+            setResolvedMp4Map((prev) => ({ ...prev, [item.id]: null }));
+            setIframeFallbackIds((prev) => ({ ...prev, [item.id]: true }));
+          }
+        })
+        .catch(() => {
+          setResolvedMp4Map((prev) => ({ ...prev, [item.id]: null }));
+          setIframeFallbackIds((prev) => ({ ...prev, [item.id]: true }));
+        });
+    }
+  }, [activeIndex, videos, resolvedMp4Map, iframeFallbackIds]);
 
   // Enforce mute/unmute state directly on native HTML5 <video> AND fallback iframe across all reels
   useEffect(() => {
@@ -961,23 +985,23 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                 {/* Full-Screen 9:16 Reels Container */}
                 <div className="relative h-[100dvh] w-full sm:w-[440px] bg-black overflow-hidden sm:border-x sm:border-white/10">
                   {/* Full-Bleed Poster */}
-                  <img referrerPolicy="no-referrer"
+                  <img
                     src={v.default_thumb.src}
                     alt={v.title}
                     loading={idx <= 2 ? 'eager' : 'lazy'}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
 
-                  {/* Active Stream Player (Native MP4 first for global audio sync, Iframe fallback) */}
+                  {/* Active Stream Player (Direct CDN MP4 for 100% persistent audio across swipes, Iframe fallback) */}
                   {isActive && (
                     <div className="absolute inset-0 z-10 overflow-hidden bg-black flex items-center justify-center">
-                      {!iframeFallbackIds[v.id] ? (
+                      {resolvedMp4Map[v.id] && !iframeFallbackIds[v.id] ? (
                         <video
                           ref={(el) => {
                             if (isActive) activeVideoRef.current = el;
                           }}
                           key={`native-reel-${v.id}`}
-                          src={`/api/reel-stream/${encodeURIComponent(v.id)}`}
+                          src={resolvedMp4Map[v.id]!}
                           poster={v.default_thumb.src}
                           autoPlay
                           loop
@@ -989,6 +1013,11 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                             el.muted = !isUnmuted;
                             if (isUnmuted && el.volume === 0) el.volume = 1;
                             el.play().catch(() => {});
+                          }}
+                          onPlay={(e) => {
+                            const el = e.currentTarget;
+                            el.muted = !isUnmuted;
+                            if (isUnmuted && el.volume === 0) el.volume = 1;
                           }}
                           onVolumeChange={(e) => {
                             const el = e.currentTarget;
@@ -1005,7 +1034,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                           }}
                           className="w-full h-full object-contain bg-black"
                         />
-                      ) : (
+                      ) : iframeFallbackIds[v.id] ? (
                         <iframe
                           ref={(el) => {
                             if (isActive) activeIframeRef.current = el;
@@ -1021,7 +1050,7 @@ export default function ReelsClient({ initialVideos }: { initialVideos: ReelVide
                           className="w-full h-full border-0"
                           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                         />
-                      )}
+                      ) : null}
                     </div>
                   )}
 
