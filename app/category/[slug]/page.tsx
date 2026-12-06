@@ -1,3 +1,4 @@
+import { buildCategorySeoPackage } from "../../lib/categorySeo";
 import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
 import SiteFooter from '../../components/SiteFooter';
@@ -32,42 +33,41 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
-}): Promise<Metadata> {
+  searchParams?: Promise<{ page?: string }>;
+}) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const page = Math.max(1, Number(sp?.page) || 1);
-  if (isInvalidCategoryRequest(slug, page)) {
-    return { title: 'Not Found', robots: { index: false, follow: false } };
-  }
-  if (isInvalidCategoryRequest(slug, page)) {
-    return { title: 'Not Found', robots: { index: false, follow: false } };
-  }
-  if (isInvalidCategoryRequest(slug, page)) {
-    return { title: 'Not Found', robots: { index: false, follow: false } };
-  }
-  const label = fromCategorySlug(slug);
-  const seo = formatCategorySeo(label);
-  const pageSuffix = page > 1 ? ` (Page ${page})` : '';
-
+  const sp = searchParams ? await searchParams : {};
+  const pageNum = Math.max(1, Number(sp?.page || "1") || 1);
+  let sampleVideos: Array<{ title?: string; keywords?: string; length_min?: string }> = [];
+  try {
+    const q = decodeURIComponent(slug).replace(/[-_]+/g, " ").trim();
+    const res = await fetch(
+      `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(q)}&per_page=24&page=${pageNum}&thumbsize=big&order=top-weekly&format=json`,
+      { next: { revalidate: 3600 } }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      sampleVideos = Array.isArray(data?.videos) ? data.videos : [];
+    }
+  } catch {}
+  const seo = buildCategorySeoPackage(slug, pageNum, sampleVideos);
+  const canonicalUrl = `https://indiansexvideo.tv/category/${encodeURIComponent(slug)}`;
   return {
-    title: `${seo.metaTitle}${pageSuffix}`,
+    title: seo.seoTitle,
     description: seo.metaDescription,
-    alternates: {
-      canonical: `/category/${slug}`,
-    },
-    robots: page > 1 ? { index: false, follow: true } : { index: true, follow: true },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: `${seo.metaTitle}${pageSuffix}`,
+      title: seo.seoTitle,
       description: seo.metaDescription,
-      siteName: 'IndianSexVideo.tv',
-      type: 'website',
-      url: `https://indiansexvideo.tv/category/${slug}${page > 1 ? `?page=${page}` : ''}`,
+      url: canonicalUrl,
+      siteName: "IndianSexVideo.tv",
+      type: "website",
     },
+    robots: seo.shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
-function getCategorySeoIntro(s: string) { const l = decodeURIComponent(s).replace(/[-_]+/g, " ").trim() || "Indian & Desi"; return `Watch curated ${l} HD videos, viral Desi MMS clips, and full scenes streaming free on IndianSexVideo.tv.`; }
+
 export default async function CategoryPage({
   params,
   searchParams,
@@ -152,7 +152,29 @@ export default async function CategoryPage({
           <h1 className="text-2xl sm:text-3xl font-black text-white">
             {seo.titleHeading}{page > 1 ? ` - Page ${page}` : ''}
           </h1>
-          <p className="mt-2 max-w-3xl text-xs sm:text-sm text-gray-400 leading-relaxed">{getCategorySeoIntro(slug)}</p>
+          {(() => {
+            const seoPkg = buildCategorySeoPackage(slug, page, videos || []);
+            return (
+              <div className="mt-2.5 space-y-3">
+                <p className="max-w-4xl text-xs sm:text-sm text-gray-300 leading-relaxed">{seoPkg.introParagraph}</p>
+                <p className="max-w-4xl text-xs text-gray-400 leading-relaxed">{seoPkg.secondaryParagraph}</p>
+                {seoPkg.relatedSlugs.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-[11px] uppercase tracking-wider text-gray-500 font-bold">Related:</span>
+                    {seoPkg.relatedSlugs.map((relSlug) => (
+                      <a
+                        key={relSlug}
+                        href={`/category/${relSlug}`}
+                        className="text-xs bg-[#141414] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1 rounded-full border border-gray-800 transition capitalize"
+                      >
+                        {relSlug.replace(/-/g, " ")}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
       <ExoNativeAd position="infeed" />
           <p className="mt-1.5 text-sm text-gray-300">
             {seo.metaDescription}

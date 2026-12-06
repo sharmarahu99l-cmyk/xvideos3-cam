@@ -1,3 +1,4 @@
+import { EXTRA_CURATED_CATEGORIES } from "./lib/categorySeo";
 import type { MetadataRoute } from 'next';
 import { ALL_CATEGORIES, toCategorySlug } from './lib/seoData';
 
@@ -17,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const seen = new Set<string>();
   const categoryPages: MetadataRoute.Sitemap = [];
 
-  for (const cat of ALL_CATEGORIES) {
+  for (const cat of [...ALL_CATEGORIES, ...EXTRA_CURATED_CATEGORIES]) {
     const slug = toCategorySlug(cat);
     if (!slug || seen.has(slug)) continue;
     seen.add(slug);

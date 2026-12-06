@@ -1,6 +1,7 @@
 'use client';
+
 import SmartThumbnail from './components/SmartThumbnail';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 interface ThumbItem {
   src?: string;
@@ -16,10 +17,13 @@ export interface VideoCardData {
   length_min?: number | string;
   length_sec?: number | string;
   views?: string | number;
+  rate?: string | number;
   embed?: string;
   keywords?: string;
   added?: string;
 }
+
+const PREVIEW_SYNC_EVENT = 'isv:active-preview-card';
 
 function formatDuration(lengthSec?: number | string, lengthMin?: number | string): string {
   const totalSecs = Number(lengthSec);
@@ -32,22 +36,38 @@ function formatDuration(lengthSec?: number | string, lengthMin?: number | string
     }
     return `${mins}:${String(secs).padStart(2, '0')}`;
   }
-
   if (typeof lengthMin === 'string' && lengthMin.includes(':')) {
     return lengthMin.trim();
   }
-
   const minsNum = Number(lengthMin);
   if (!Number.isNaN(minsNum) && minsNum > 0) {
     return `${Math.floor(minsNum)}:00`;
   }
-
   return '0:00';
+}
+
+function formatViews(views?: string | number): string {
+  if (views === undefined || views === null || views === '') return '';
+  if (typeof views === 'string' && /[a-zA-Z]/.test(views)) return views.trim();
+  const num = Number(String(views).replace(/,/g, ''));
+  if (Number.isNaN(num) || num <= 0) return '';
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(num);
+}
+
+function formatRating(rate?: string | number): string {
+  if (rate === undefined || rate === null || rate === '') return '';
+  const str = String(rate).trim();
+  if (str.endsWith('%')) return str;
+  const num = Number(str);
+  if (Number.isNaN(num) || num <= 0) return '';
+  const pct = num <= 5 ? Math.round((num / 5) * 100) : Math.min(100, Math.round(num));
+  return `${pct}%`;
 }
 
 function extractPreviewFrames(video: VideoCardData): {
   primary: string;
-  fallback: string;
   frames: string[];
 } {
   const baseSrc = video.default_thumb?.src?.trim() || '';
@@ -72,106 +92,116 @@ function extractPreviewFrames(video: VideoCardData): {
     }
   }
 
-  const upgraded = best
-    .replace(/\/(small|medium)\//gi, '/big/')
-    .replace(/[_-](small|medium)(\.[a-z]+)$/gi, '_big$2')
-    .replace(/(\d{3,4}x\d{3,4})/gi, '1920x1080');
-
-  const primary = upgraded || baseSrc;
-  const fallback = baseSrc || best;
+  const primary = best || baseSrc;
   if (primary) frameSet.add(primary);
 
   return {
     primary,
-    fallback,
-    frames: Array.from(frameSet),
+    frames: Array.from(frameSet).slice(0, 8),
   };
 }
 
-export default function VideoCard({ video }: { video: VideoCardData }) {
-  const { primary, fallback, frames } = useMemo(() => extractPreviewFrames(video), [video]);
-  const [imgSrc, setImgSrc] = useState(primary);
-  const [hidden, setHidden] = useState(!primary && !fallback);
+export default function VideoCard({
+  video,
+  priority = false,
+}: {
+  video: VideoCardData;
+  priority?: boolean;
+}) {
+  const { primary, frames } = useMemo(() => extractPreviewFrames(video), [video]);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [frameIdx, setFrameIdx] = useState(0);
-  const cardRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    setImgSrc(primary);
-    setHidden(!primary && !fallback);
+  const startSinglePreview = () => {
+    if (frames.length <= 1) return;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(PREVIEW_SYNC_EVENT, { detail: video.id }));
+    }
+    setIsPreviewing(true);
+  };
+
+  const stopPreview = () => {
+    setIsPreviewing(false);
     setFrameIdx(0);
-  }, [primary, fallback]);
+  };
 
   useEffect(() => {
-    const el = cardRef.current;
-    if (!el || frames.length <= 1 || typeof IntersectionObserver === 'undefined') return;
+    setFrameIdx(0);
+    setIsPreviewing(false);
+  }, [primary, video.id]);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry?.isIntersecting) {
-          setIsPreviewing(true);
-        } else {
-          setIsPreviewing(false);
-          setFrameIdx(0);
-          setImgSrc(primary);
-        }
-      },
-      {
-        rootMargin: '-28% 0px -28% 0px',
-        threshold: 0.55,
+  // Ensure ONLY ONE card in the entire page can preview at any given moment
+  useEffect(() => {
+    const onAnotherCardActive = (e: Event) => {
+      const activeId = (e as CustomEvent<string>).detail;
+      if (activeId !== video.id) {
+        setIsPreviewing(false);
+        setFrameIdx(0);
       }
-    );
+    };
+    const onScrollStop = () => {
+      setIsPreviewing(false);
+      setFrameIdx(0);
+    };
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [frames.length, primary]);
+    window.addEventListener(PREVIEW_SYNC_EVENT, onAnotherCardActive);
+    window.addEventListener('scroll', onScrollStop, { passive: true });
+    return () => {
+      window.removeEventListener(PREVIEW_SYNC_EVENT, onAnotherCardActive);
+      window.removeEventListener('scroll', onScrollStop);
+    };
+  }, [video.id]);
 
   useEffect(() => {
     if (!isPreviewing || frames.length <= 1) return;
-
     const interval = setInterval(() => {
-      setFrameIdx((prev) => {
-        const next = (prev + 1) % frames.length;
-        setImgSrc(frames[next]);
-        return next;
-      });
+      setFrameIdx((prev) => (prev + 1) % frames.length);
     }, 650);
-
     return () => clearInterval(interval);
-  }, [isPreviewing, frames]);
+  }, [isPreviewing, frames.length]);
 
-  if (hidden || !imgSrc) return null;
+  if (!primary) return null;
 
   const durationText = formatDuration(video.length_sec, video.length_min);
+  const viewsText = formatViews(video.views);
+  const ratingText = formatRating(video.rate);
+  const primaryTag = video.keywords?.split(',')[0]?.trim() || 'Indian';
   const progressPct = frames.length > 1 ? Math.round(((frameIdx + 1) / frames.length) * 100) : 0;
+  const activePreviewSrc = isPreviewing && frames.length > 1 ? frames[frameIdx] : '';
 
   return (
     <article
-      ref={cardRef}
-      onMouseEnter={() => {
-        if (frames.length > 1) setIsPreviewing(true);
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') startSinglePreview();
       }}
-      onMouseLeave={() => {
-        setIsPreviewing(false);
-        setFrameIdx(0);
-        setImgSrc(primary);
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') stopPreview();
       }}
-      className="active:opacity-75 active:scale-[0.99] group bg-[#141414] rounded-none overflow-hidden border border-gray-800/80 hover:border-[#FF9900] transition duration-200 shadow-lg"
+      onTouchStart={() => {
+        startSinglePreview();
+      }}
+      className="active:opacity-75 active:scale-[0.99] group bg-transparent flex flex-col transition-transform duration-150"
     >
-      <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <SmartThumbnail src={imgSrc} alt={video.title} />
+      <div className="relative -mx-4 sm:mx-0 aspect-video bg-[#111] overflow-hidden sm:rounded-md">
+        <SmartThumbnail src={primary} alt={video.title} priority={priority} />
 
-        <span className="absolute top-2 left-2 bg-black/85 text-[#FF9900] text-[10px] font-black px-2 py-0.5 rounded-none border border-[#FF9900]/40">
-          {isPreviewing && frames.length > 1 ? '▶ PREVIEW' : '4K / HD'}
-        </span>
+        {activePreviewSrc && activePreviewSrc !== primary && (
+          <img
+            src={activePreviewSrc}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          />
+        )}
 
-        <span className="absolute bottom-2 right-2 bg-black/90 text-white text-xs font-bold px-2 py-0.5 rounded-none">
-          {durationText}
-        </span>
+        <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 bg-black/85 px-1.5 py-0.5 rounded text-[11px] font-bold">
+          <span className="text-[#FF9900] tracking-tight">HD</span>
+          <span className="text-white">{durationText}</span>
+        </div>
 
         {isPreviewing && frames.length > 1 && (
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/70">
+          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/60 pointer-events-none">
             <div
               className="h-full bg-[#FF9900] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
@@ -180,13 +210,15 @@ export default function VideoCard({ video }: { video: VideoCardData }) {
         )}
       </div>
 
-      <div className="p-3">
-        <h3 className="text-white text-sm font-bold line-clamp-2 group-hover:text-[#FF9900] transition leading-snug">
+      <div className="pt-2 pb-1 sm:px-0">
+        <h3 className="text-[#e5e5e5] group-hover:text-[#FF9900] text-[14px] sm:text-[13.5px] font-semibold line-clamp-2 leading-snug transition">
           {video.title}
         </h3>
-        {video.views !== undefined && video.views !== '' && (
-          <p className="text-xs text-gray-400 mt-1.5">👁️ {video.views} views</p>
-        )}
+        <div className="mt-1 flex items-center gap-3 text-[12px] text-[#969696]">
+          <span className="text-[#b5b5b5] font-medium truncate capitalize">{primaryTag}</span>
+          {viewsText && <span>{viewsText} views</span>}
+          {ratingText && <span className="text-[#c6c6c6]">👍 {ratingText}</span>}
+        </div>
       </div>
     </article>
   );
