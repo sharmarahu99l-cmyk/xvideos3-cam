@@ -180,9 +180,9 @@ export default function VideoCard({
       onTouchStart={() => {
         startSinglePreview();
       }}
-      className="active:opacity-75 active:scale-[0.99] group bg-transparent flex flex-col transition-transform duration-150"
+      className="active:opacity-80 group bg-transparent flex flex-col w-full min-w-0 overflow-hidden"
     >
-      <div className="relative -mx-4 sm:mx-0 aspect-video bg-[#111] overflow-hidden sm:rounded-md">
+      <div className="relative w-full aspect-video bg-[#111] overflow-hidden rounded-lg border border-gray-800/70">
         <SmartThumbnail src={primary} alt={video.title} priority={priority} />
 
         {activePreviewSrc && activePreviewSrc !== primary && (
@@ -210,7 +210,7 @@ export default function VideoCard({
         )}
       </div>
 
-      <div className="pt-2 pb-1 sm:px-0">
+      <div className="pt-2 pb-1 px-0.5">
         <h3 className="text-[#e5e5e5] group-hover:text-[#FF9900] text-[14px] sm:text-[13.5px] font-semibold line-clamp-2 leading-snug transition">
           {video.title}
         </h3>

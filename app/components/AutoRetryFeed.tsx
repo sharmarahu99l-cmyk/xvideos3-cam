@@ -54,7 +54,7 @@ export default function AutoRetryFeed({ fallbackHref = '/' }: { fallbackHref?: s
         <p className="text-xs text-[#FF9900] font-semibold mb-3 animate-pulse">
           Refreshing feed...
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-7 sm:gap-x-5 sm:gap-y-7">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <div className="aspect-video w-full bg-[#161616] rounded animate-pulse" />

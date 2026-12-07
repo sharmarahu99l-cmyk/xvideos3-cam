@@ -131,7 +131,7 @@ export default async function ViralDesiMmsPage({
           </div>
 
           <ExoNativeAd position="infeed" />
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-7">
             {videos.map((video) => (
               <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} className="block">
                 <VideoCard video={video as never} />

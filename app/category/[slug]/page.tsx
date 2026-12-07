@@ -158,7 +158,7 @@ export default async function CategoryPage({
             {seo.metaDescription}
           </p>
         </div>
-<div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+<div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-7">
           {videos.map((video) => (
             <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} data-video-title={video.title || ''} data-video-keywords={video.keywords || ''} className="block">
               <VideoCard video={video as never} />

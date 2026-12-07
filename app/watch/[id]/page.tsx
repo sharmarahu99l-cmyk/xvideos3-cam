@@ -241,7 +241,7 @@ export default async function WatchPage({
             <span className="text-xs text-gray-400">Page {relatedPage}</span>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-7">
             {similarVideos.map((item) => (
               <Link prefetch={false} key={item.id} href={`/watch/${item.id}`} data-video-title={item.title || ''} data-video-keywords={item.keywords || ''} className="block">
                 <VideoCard video={item as never} />
