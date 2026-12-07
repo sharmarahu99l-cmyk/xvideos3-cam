@@ -42,89 +42,59 @@ export function extractIntentKeywords(text: string): string[] {
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
 
   const phrases: string[] = [];
-  for (let i = 0; i < cleaned.length - 1 && phrases.length < 4; i++) {
+  for (let i = 0; i < cleaned.length - 1 && phrases.length < 3; i++) {
     phrases.push(`${cleaned[i]} ${cleaned[i + 1]}`);
   }
 
-  return Array.from(new Set([...phrases, ...cleaned])).slice(0, 10);
+  return Array.from(new Set([...phrases, ...cleaned])).slice(0, 8);
 }
 
 export function parseIntentCookie(rawCookieValue?: string): string[] {
   if (!rawCookieValue) return [];
   try {
-    const decoded = decodeURIComponent(rawCookieValue);
-    return decoded
+    return decodeURIComponent(rawCookieValue)
       .split('|')
       .map((s) => s.trim().toLowerCase())
       .filter((s) => s.length >= 2)
-      .slice(0, 8);
+      .slice(0, 6);
   } catch {
     return [];
   }
 }
 
-function scoreVideoRelevance(
-  video: UnifiedVideo,
-  intentTerms: string[]
-): number {
+function scoreVideoRelevance(video: UnifiedVideo, intentTerms: string[]): number {
   const haystack = `${video.title || ''} ${video.keywords || ''}`.toLowerCase();
   let score = 0;
-
   for (let i = 0; i < intentTerms.length; i++) {
     const term = intentTerms[i].toLowerCase();
     if (!term) continue;
-    const weight = Math.max(1, 10 - i);
+    const weight = Math.max(1, 8 - i);
     if (haystack.includes(term)) {
       score += term.includes(' ') ? weight * 3 : weight * 2;
     }
   }
-
-  // Boost core Indian/Desi niche alignment
   if (/\b(indian|desi|bhabhi|aunty|hindi|telugu|tamil|bengali|mallu|punjabi|bollywood)\b/i.test(haystack)) {
     score += 4;
   }
-
   return score;
 }
 
-/**
- * Main Page Feed Algorithm:
- * Loads videos driven by the website's core target keywords, and if the user
- * has clicked or searched videos, blends and re-ranks relevant videos at the top.
- */
 export async function getMainPageTargetFeed(
   page: number = 1,
-  perPage: number = 30,
-  userIntentKeywords: string[] = []
+  perPage: number = 30
 ): Promise<UnifiedVideo[]> {
   const seed = getHourlySeed();
   const safePage = Math.max(1, page);
 
-  // Pick 3 rotating target keywords for this hour + page so main pages always stay fresh and relevant
   const primaryTarget =
     WEBSITE_TARGET_KEYWORDS[(seed + safePage - 1) % WEBSITE_TARGET_KEYWORDS.length];
   const secondaryTarget =
-    WEBSITE_TARGET_KEYWORDS[(seed + safePage + 3) % WEBSITE_TARGET_KEYWORDS.length];
-  const tertiaryTarget =
-    WEBSITE_TARGET_KEYWORDS[(seed + safePage + 7) % WEBSITE_TARGET_KEYWORDS.length];
+    WEBSITE_TARGET_KEYWORDS[(seed + safePage + 4) % WEBSITE_TARGET_KEYWORDS.length];
 
-  const intentQueries = userIntentKeywords
-    .slice(0, 2)
-    .map((kw) =>
-      /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi)\b/i.test(kw)
-        ? kw
-        : `indian ${kw}`
-    );
-
-  const queriesToRun = Array.from(
-    new Set([...intentQueries, primaryTarget, secondaryTarget, tertiaryTarget])
-  ).slice(0, 4);
-
-  const batches = await Promise.all(
-    queriesToRun.map((q, idx) =>
-      searchUnifiedVideos(q, idx === 0 ? safePage : Math.max(1, Math.ceil(safePage / 2)), 16, '')
-    )
-  );
+  const [batch1, batch2] = await Promise.all([
+    searchUnifiedVideos(primaryTarget, safePage, 20, ''),
+    searchUnifiedVideos(secondaryTarget, Math.max(1, Math.ceil(safePage / 2)), 16, ''),
+  ]);
 
   const seenIds = new Set<string>();
   const pool: UnifiedVideo[] = [];
@@ -138,9 +108,9 @@ export async function getMainPageTargetFeed(
     }
   }
 
-  const maxLen = batches.reduce((m, b) => Math.max(m, b.length), 0);
+  const maxLen = Math.max(batch1.length, batch2.length);
   for (let i = 0; i < maxLen; i++) {
-    for (const batch of batches) {
+    for (const batch of [batch1, batch2]) {
       const item = batch[i];
       if (!item?.id || seenIds.has(item.id)) continue;
       seenIds.add(item.id);
@@ -148,67 +118,37 @@ export async function getMainPageTargetFeed(
     }
   }
 
-  // If user has clicked or searched keywords, rank matching videos higher while preserving variety
-  if (userIntentKeywords.length > 0) {
-    const pinnedCount = safePage === 1 ? getPinnedVideos().length : 0;
-    const pinnedSlice = pool.slice(0, pinnedCount);
-    const rest = pool.slice(pinnedCount);
-    rest.sort(
-      (a, b) =>
-        scoreVideoRelevance(b, userIntentKeywords) -
-        scoreVideoRelevance(a, userIntentKeywords)
-    );
-    return [...pinnedSlice, ...rest].slice(0, perPage);
-  }
-
   return pool.slice(0, perPage);
 }
 
-/**
- * Intelligent Search Feed Algorithm:
- * Detects exact query + sub-phrases + Indian/Desi intent expansion so search results
- * never return empty or irrelevant videos.
- */
 export async function getIntelligentSearchResults(
   rawQuery: string,
   page: number = 1,
   perPage: number = 30
 ): Promise<UnifiedVideo[]> {
   const clean = rawQuery.trim();
-  if (!clean) return getMainPageTargetFeed(page, perPage, []);
+  if (!clean) return getMainPageTargetFeed(page, perPage);
 
   const safePage = Math.max(1, page);
-  const terms = extractIntentKeywords(clean);
-  const queries: string[] = [clean];
+  const hasDesiToken = /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|pakistani)\b/i.test(clean);
+  const secondaryQuery = hasDesiToken ? clean.split(/\s+/)[0] || 'indian desi' : `indian ${clean}`;
 
-  if (!/\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|pakistani)\b/i.test(clean)) {
-    queries.push(`indian ${clean}`);
-    queries.push(`desi ${clean}`);
-  }
-
-  for (const t of terms.slice(0, 3)) {
-    if (t !== clean.toLowerCase()) queries.push(t);
-  }
-
-  const uniqueQueries = Array.from(new Set(queries)).slice(0, 4);
-  const batches = await Promise.all(
-    uniqueQueries.map((q, idx) =>
-      searchUnifiedVideos(q, idx === 0 ? safePage : 1, 20, '')
-    )
-  );
+  const [primaryBatch, secondaryBatch] = await Promise.all([
+    searchUnifiedVideos(clean, safePage, 25, ''),
+    secondaryQuery.toLowerCase() !== clean.toLowerCase()
+      ? searchUnifiedVideos(secondaryQuery, 1, 15, '')
+      : Promise.resolve([]),
+  ]);
 
   const seenIds = new Set<string>();
   const combined: UnifiedVideo[] = [];
-
-  for (const batch of batches) {
-    for (const item of batch) {
-      if (!item?.id || seenIds.has(item.id)) continue;
-      seenIds.add(item.id);
-      combined.push(item);
-    }
+  for (const item of [...primaryBatch, ...secondaryBatch]) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push(item);
   }
 
-  const rankTerms = [clean.toLowerCase(), ...terms];
+  const rankTerms = [clean.toLowerCase(), ...extractIntentKeywords(clean)];
   combined.sort(
     (a, b) => scoreVideoRelevance(b, rankTerms) - scoreVideoRelevance(a, rankTerms)
   );
@@ -216,18 +156,12 @@ export async function getIntelligentSearchResults(
   return combined.slice(0, perPage);
 }
 
-/**
- * Watch Page Click-Relevance Algorithm:
- * Detects the exact subject & keywords of the video the user just clicked,
- * blends with their recent click/search history, and returns tightly relevant videos.
- */
 export async function getRelevantWatchVideos(
   clickedTitle: string,
   clickedKeywords: string = '',
   excludeId: string = '',
   page: number = 1,
-  perPage: number = 25,
-  userIntentKeywords: string[] = []
+  perPage: number = 25
 ): Promise<UnifiedVideo[]> {
   const safePage = Math.max(1, page);
   const videoTerms = extractIntentKeywords(`${clickedTitle} ${clickedKeywords}`);
@@ -237,44 +171,27 @@ export async function getRelevantWatchVideos(
       ['indian', 'desi', 'telugu', 'tamil', 'bengali', 'mallu', 'punjabi', 'hindi', 'bollywood'].includes(w)
     ) || 'indian';
 
-  const subjectTerms = videoTerms.filter(
-    (w) => !['indian', 'desi', 'hindi'].includes(w)
-  );
+  const subjectTerms = videoTerms.filter((w) => !['indian', 'desi', 'hindi'].includes(w));
+  const q1 = subjectTerms[0] ? `${regionWord} ${subjectTerms[0]}` : 'indian desi';
+  const q2 = subjectTerms[1]
+    ? `${regionWord} ${subjectTerms[1]}`
+    : WEBSITE_TARGET_KEYWORDS[safePage % WEBSITE_TARGET_KEYWORDS.length];
 
-  const queryCandidates: string[] = [];
-  if (subjectTerms[0]) {
-    queryCandidates.push(`${regionWord} ${subjectTerms[0]}`);
-    queryCandidates.push(subjectTerms[0]);
-  }
-  if (subjectTerms[1]) {
-    queryCandidates.push(`${regionWord} ${subjectTerms[1]}`);
-  }
-  if (userIntentKeywords[0]) {
-    queryCandidates.push(userIntentKeywords[0]);
-  }
-  queryCandidates.push(WEBSITE_TARGET_KEYWORDS[safePage % WEBSITE_TARGET_KEYWORDS.length]);
-
-  const uniqueQueries = Array.from(new Set(queryCandidates)).slice(0, 4);
-  const batches = await Promise.all(
-    uniqueQueries.map((q, idx) =>
-      searchUnifiedVideos(q, idx < 2 ? safePage : 1, 18, '')
-    )
-  );
+  const [b1, b2] = await Promise.all([
+    searchUnifiedVideos(q1, safePage, 18, ''),
+    q2 !== q1 ? searchUnifiedVideos(q2, 1, 15, '') : Promise.resolve([]),
+  ]);
 
   const seenIds = new Set<string>(excludeId ? [excludeId] : []);
   const results: UnifiedVideo[] = [];
-
-  for (const batch of batches) {
-    for (const item of batch) {
-      if (!item?.id || seenIds.has(item.id)) continue;
-      seenIds.add(item.id);
-      results.push(item);
-    }
+  for (const item of [...b1, ...b2]) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    results.push(item);
   }
 
-  const allRankTerms = [...videoTerms, ...userIntentKeywords];
   results.sort(
-    (a, b) => scoreVideoRelevance(b, allRankTerms) - scoreVideoRelevance(a, allRankTerms)
+    (a, b) => scoreVideoRelevance(b, videoTerms) - scoreVideoRelevance(a, videoTerms)
   );
 
   return results.slice(0, perPage);

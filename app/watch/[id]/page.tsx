@@ -6,7 +6,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
-import { cookies } from 'next/headers';
 import { getRelevantWatchVideos, parseIntentCookie } from '../../../lib/recommendationEngine';
 import { type FeedVideo } from '../../../lib/smartFeed';
 
@@ -153,17 +152,12 @@ export default async function WatchPage({
   const video = await fetchEpornerVideo(id);
   const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
 
-  const cookieStore = await cookies();
-  const userIntentKeywords = parseIntentCookie(
-    cookieStore.get('isv_intent_kw')?.value
-  );
   const similarVideos: FeedVideo[] = (await getRelevantWatchVideos(
     cleanTitle,
     video?.keywords || '',
     id,
     relatedPage,
-    25,
-    userIntentKeywords
+    25
   )) as FeedVideo[];
 
   const embedUrl =
@@ -257,7 +251,7 @@ export default async function WatchPage({
 
           <div className="mt-8 flex justify-center items-center gap-3">
             {relatedPage > 1 && (
-              <Link prefetch={true}
+              <Link prefetch={false}
                 href={`/watch/${encodeURIComponent(id)}?page=${relatedPage - 1}`}
                 className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
@@ -267,7 +261,7 @@ export default async function WatchPage({
             <span className="px-4 py-2 bg-[#161616] rounded-full text-xs font-bold text-[#FF9900]">
               Page {relatedPage}
             </span>
-            <Link prefetch={true}
+            <Link prefetch={false}
               href={`/watch/${encodeURIComponent(id)}?page=${relatedPage + 1}`}
               className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >

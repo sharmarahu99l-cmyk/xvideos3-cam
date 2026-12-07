@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import ExoNativeAd from './components/ExoNativeAd';
 import AdaptiveNarrowSearch from './components/AdaptiveNarrowSearch';
 import SiteFooter from './components/SiteFooter';
@@ -8,20 +7,17 @@ import { buildHomepageCatalog } from '../lib/categoryThumbs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
-import { searchUnifiedVideos } from '../lib/keywordFeed';
 import {
   getMainPageTargetFeed,
   getIntelligentSearchResults,
-  parseIntentCookie,
 } from '../lib/recommendationEngine';
-import { type FeedVideo } from '../lib/smartFeed';
 import {
   ALL_CATEGORIES,
   NARROW_SEARCH_TERMS,
   toCategorySlug,
 } from './lib/seoData';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 600;
 
 export async function generateMetadata({
   searchParams,
@@ -63,57 +59,40 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const { groupedSections } = await buildHomepageCatalog();
   const params = await searchParams;
   const activeQuery = (params?.q || '').trim();
   const page = Math.max(1, Number(params?.page) || 1);
 
-  const cookieStore = await cookies();
-  const userIntentKeywords = parseIntentCookie(
-    cookieStore.get('isv_intent_kw')?.value
-  );
-
-  const [todaysVideos, ...categorySamples] = await Promise.all([
+  const [catalogData, todaysVideos] = await Promise.all([
+    !activeQuery && page === 1
+      ? buildHomepageCatalog()
+      : Promise.resolve({ preExisting: [], groupedSections: [] }),
     activeQuery
       ? getIntelligentSearchResults(activeQuery, page, 30)
-      : getMainPageTargetFeed(page, 30, userIntentKeywords),
-    ...ALL_CATEGORIES.map((cat) =>
-      searchUnifiedVideos(
-        cat === '18+' ? 'indian 18' : cat.replace(/\s*18\+/g, ''),
-        1,
-        8,
-        ''
-      )
-    ),
+      : getMainPageTargetFeed(page, 30),
   ]);
-
-  const usedThumbUrls = new Set<string>();
-  const usedThumbVideoIds = new Set<string>();
+  const groupedSections = catalogData.groupedSections || [];
+  const catalogItems = [
+    ...(catalogData.preExisting || []),
+    ...groupedSections.flatMap((s) => s.items || []),
+  ];
+  const thumbMap: Record<string, string> = {};
+  for (const item of catalogItems) {
+    const img = item.thumb || item.image || '';
+    if (img) {
+      if (item.slug) thumbMap[item.slug] = img;
+      if (item.name) thumbMap[item.name] = img;
+    }
+  }
 
   const categoryCards = ALL_CATEGORIES.map((name, idx) => {
-    const candidates = (categorySamples[idx] || []) as FeedVideo[];
-    let chosenThumb = '';
-
-    for (const vid of candidates) {
-      const candidateSrc =
-        vid?.default_thumb?.src || vid?.thumbs?.[0]?.src || '';
-      if (
-        candidateSrc &&
-        !usedThumbUrls.has(candidateSrc) &&
-        !usedThumbVideoIds.has(vid.id)
-      ) {
-        chosenThumb = candidateSrc;
-        usedThumbUrls.add(candidateSrc);
-        usedThumbVideoIds.add(vid.id);
-        break;
-      }
-    }
-
-    return {
-      name,
-      slug: toCategorySlug(name),
-      thumb: chosenThumb,
-    };
+    const slug = toCategorySlug(name);
+    const fallbackVid = todaysVideos[idx % Math.max(1, todaysVideos.length)];
+    const thumb =
+      (thumbMap[slug] || thumbMap[name]) ||
+      fallbackVid?.default_thumb?.src ||
+      '';
+    return { name, slug, thumb };
   });
 
   return (
@@ -125,7 +104,6 @@ export default async function HomePage({
           Stream HD Indian and Desi adult videos across curated categories on IndianSexVideo.tv, an 18+ adult video streaming platform.
         </p>
 
-        {/* 1. Top Visual Category Grid */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-5">
             <div className="flex items-center justify-between mb-3">
@@ -162,7 +140,6 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* 2. Category Navigation Tabs & "View All Categories ▼" Directly Above Feed */}
         {!activeQuery && page === 1 && (
           <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
             <div className="flex flex-wrap gap-2">
@@ -181,23 +158,13 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* 3. Target-Keyword & Personalized Recommendation Feed */}
         <section aria-label="Today's Selection" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
-                {activeQuery
-                  ? `Search Results: "${activeQuery}"`
-                  : userIntentKeywords.length > 0
-                    ? 'Recommended For You & Target Desi Selection'
-                    : "Today's Indian & Desi Selection"}
-              </h2>
-              {!activeQuery && userIntentKeywords.length > 0 && (
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Tailored from your recent activity: {userIntentKeywords.slice(0, 4).join(', ')}
-                </p>
-              )}
-            </div>
+            <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
+              {activeQuery
+                ? `Search Results: "${activeQuery}"`
+                : "Today's Indian & Desi Selection"}
+            </h2>
             {activeQuery && (
               <Link prefetch={false} href="/" className="text-xs text-gray-400 hover:text-white underline">
                 Reset Filter
@@ -223,7 +190,7 @@ export default async function HomePage({
           <div className="mt-8 flex justify-center items-center gap-3">
             {page > 1 && (
               <Link
-                prefetch={true}
+                prefetch={false}
                 href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page - 1}`}
                 className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
               >
@@ -234,7 +201,7 @@ export default async function HomePage({
               Page {page}
             </span>
             <Link
-              prefetch={true}
+              prefetch={false}
               href={`/?${activeQuery ? `q=${encodeURIComponent(activeQuery)}&` : ''}page=${page + 1}`}
               className="active:scale-95 px-6 py-2.5 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold text-sm transition"
             >

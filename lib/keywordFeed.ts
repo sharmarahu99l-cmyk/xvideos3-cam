@@ -116,8 +116,8 @@ async function queryEpornerApiRaw(
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, {
-        next: { revalidate: 120 },
-        signal: AbortSignal.timeout(5000),
+        next: { revalidate: 900 },
+        signal: AbortSignal.timeout(3500),
         headers: {
           Accept: 'application/json, text/plain, */*',
         },
