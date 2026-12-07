@@ -16,7 +16,7 @@ import {
   toCategorySlug,
 } from '../../lib/seoData';
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 const BLOCKED_CATEGORY_SLUGS = new Set([
   'of', 'under', 'full', 'video', 'videos', 'archive', 'the', 'and', 'for',
@@ -82,7 +82,9 @@ export default async function CategoryPage({
   const label = fromCategorySlug(slug);
   const seo = formatCategorySeo(label);
   const queryTerm =
-    label === '18+' ? 'indian 18' : label.replace(/\s*18\+/g, '').trim() || 'indian';
+    label === '18+' || label.toLowerCase() === 'indian teens'
+      ? 'indian teen'
+      : label.replace(/\s*18\+/g, '').trim() || 'indian';
 
   if (isInvalidCategoryRequest(slug, page)) notFound();
   if (isInvalidCategoryRequest(slug, page)) notFound();

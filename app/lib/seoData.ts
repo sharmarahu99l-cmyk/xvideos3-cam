@@ -1,3 +1,19 @@
+
+function dedupeCaseInsensitive(items: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of items) {
+    const clean = String(raw || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
 export const HOMEPAGE_CATEGORIES = [
   'Indian',
   'Indian Amateur',
@@ -43,10 +59,10 @@ export const NARROW_SEARCH_TERMS = [
   'desi couple',
 ] as const;
 
-export const ALL_CATEGORIES: string[] = [
+export const ALL_CATEGORIES: string[] = dedupeCaseInsensitive([
   ...HOMEPAGE_CATEGORIES,
   ...NARROW_SEARCH_TERMS,
-];
+]);
 
 export const ALL_PORNSTARS: string[] = [
   'Sunny Leone',

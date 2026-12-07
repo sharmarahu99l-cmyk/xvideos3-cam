@@ -17,7 +17,7 @@ export interface CatalogSection {
 
 function normalizeCategoryQuery(name: string): string {
   const clean = name.trim();
-  if (clean === '18+') return 'indian teen';
+  if (clean === '18+' || clean.toLowerCase() === 'indian teens') return 'indian teen';
   if (clean.toLowerCase() === 'desi ai') return 'indian model';
   return clean.replace(/\s*18\+/g, '').trim() || 'indian desi';
 }
@@ -29,8 +29,8 @@ async function fetchSampleThumbs(query: string, perPage = 12): Promise<string[]>
         query
       )}&per_page=${perPage}&page=1&lq=1&thumbsize=big&order=most-popular&format=json`,
       {
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(4500),
+        next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(3000),
       }
     );
     if (!res.ok) return [];

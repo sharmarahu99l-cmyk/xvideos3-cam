@@ -163,6 +163,15 @@ function humanizeSlug(rawSlug: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+
+export function normalizeSearchQuery(raw: string): string {
+  const q = String(raw || '').toLowerCase().trim();
+  if (!q) return 'indian desi';
+  if (q === 'indian teens' || q === 'desi teens') return 'indian teen';
+  if (q === '18+' || q === '18 plus') return 'indian teen';
+  return raw.replace(/\s*18\+/g, '').trim() || 'indian desi';
+}
+
 export function buildCategorySeoPackage(
   rawSlug: string,
   pageNum: number,
