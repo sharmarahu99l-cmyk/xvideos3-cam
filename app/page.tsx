@@ -71,29 +71,50 @@ export default async function HomePage({
       ? getIntelligentSearchResults(activeQuery, page, 30)
       : getMainPageTargetFeed(page, 30),
   ]);
+
   const groupedSections = catalogData.groupedSections || [];
   const catalogItems = [
     ...(catalogData.preExisting || []),
     ...groupedSections.flatMap((s) => s.items || []),
   ];
+
   const thumbMap: Record<string, string> = {};
   for (const item of catalogItems) {
     const img = item.thumb || item.image || '';
     if (img) {
       if (item.slug) thumbMap[item.slug] = img;
-      if (item.name) thumbMap[item.name] = img;
+      if (item.name) thumbMap[item.name.toLowerCase()] = img;
     }
   }
 
-  const categoryCards = ALL_CATEGORIES.map((name, idx) => {
+  const usedThumbs = new Set<string>(Object.values(thumbMap));
+
+  const categoryCards = ALL_CATEGORIES.map((name) => {
     const slug = toCategorySlug(name);
-    const fallbackVid = todaysVideos[idx % Math.max(1, todaysVideos.length)];
-    const thumb =
-      (thumbMap[slug] || thumbMap[name]) ||
-      fallbackVid?.default_thumb?.src ||
-      '';
+    let thumb = thumbMap[slug] || thumbMap[name.toLowerCase()] || '';
+
+    if (!thumb) {
+      const uniqueFallback = todaysVideos.find((v) => {
+        const src = v?.default_thumb?.src || '';
+        return src && !usedThumbs.has(src);
+      });
+      if (uniqueFallback?.default_thumb?.src) {
+        thumb = uniqueFallback.default_thumb.src;
+        usedThumbs.add(thumb);
+      }
+    }
+
     return { name, slug, thumb };
   });
+
+  // Keep only extra directory groups that do not duplicate the top category grid links
+  const topSlugs = new Set(categoryCards.map((c) => c.slug));
+  const uniqueGroupedSections = groupedSections
+    .map((sec) => ({
+      ...sec,
+      items: (sec.items || []).filter((it) => !topSlugs.has(it.slug)),
+    }))
+    .filter((sec) => sec.items.length > 0);
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
@@ -104,6 +125,7 @@ export default async function HomePage({
           Stream HD Indian and Desi adult videos across curated categories on IndianSexVideo.tv, an 18+ adult video streaming platform.
         </p>
 
+        {/* 1. Top Visual Category Grid (single clean set of category links with unique photos) */}
         {!activeQuery && page === 1 && (
           <section aria-label="Indian & Desi Video Categories" className="mt-5">
             <div className="flex items-center justify-between mb-3">
@@ -137,27 +159,16 @@ export default async function HomePage({
                 </Link>
               ))}
             </div>
+
+            {uniqueGroupedSections.length > 0 && (
+              <div className="mt-4 bg-[#111] border border-gray-800 rounded-2xl p-3.5">
+                <CategoryDirectory preExisting={[]} groupedSections={uniqueGroupedSections} />
+              </div>
+            )}
           </section>
         )}
 
-        {!activeQuery && page === 1 && (
-          <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
-            <div className="flex flex-wrap gap-2">
-              {ALL_CATEGORIES.map((cat) => (
-                <Link
-                  prefetch={false}
-                  key={cat}
-                  href={`/category/${toCategorySlug(cat)}`}
-                  className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
-                >
-                  {cat}
-                </Link>
-              ))}
-            </div>
-            <CategoryDirectory preExisting={[]} groupedSections={groupedSections} />
-          </section>
-        )}
-
+        {/* 2. Today's Indian & Desi Selection */}
         <section aria-label="Today's Selection" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">

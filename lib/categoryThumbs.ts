@@ -74,7 +74,7 @@ async function fetchBestDailyCandidates(query: string, page = 1): Promise<ApiVid
     const url = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
       query
     )}&per_page=30&page=${page}&thumbsize=big&order=top-weekly&format=json`;
-    const res = await fetch(url, { next: { revalidate: 86400 } });
+    const res = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data?.videos) ? data.videos : [];
