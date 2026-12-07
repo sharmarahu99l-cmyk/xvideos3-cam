@@ -168,35 +168,6 @@ export default function WebSeriesDirectoryPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="bg-[#0d0d0d] px-4 py-3 border-b border-gray-800">
-        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-3">
-          <Link
-            prefetch={false}
-            href="/"
-            className="whitespace-nowrap text-xl sm:text-2xl font-black tracking-tight"
-          >
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span>
-            <span className="text-white">.TV</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              prefetch={false}
-              href="/category/18-web-series"
-              className="text-xs sm:text-sm font-bold bg-[#FF9900] text-black px-3.5 py-1.5 rounded-full hover:opacity-90 transition"
-            >
-              Watch All 18+ Series
-            </Link>
-            <Link
-              prefetch={false}
-              href="/"
-              className="text-xs sm:text-sm font-bold bg-[#1c1c1c] hover:bg-[#2a2a2a] text-gray-200 px-3.5 py-1.5 rounded-full border border-gray-800 transition"
-            >
-              ← Home
-            </Link>
-          </div>
-        </div>
-      </header>
-
       <ExoNativeAd position="top" />
 
       <main className="max-w-[1360px] mx-auto px-4 py-6">

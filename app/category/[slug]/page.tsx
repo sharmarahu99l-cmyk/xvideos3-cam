@@ -115,27 +115,7 @@ export default async function CategoryPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
-          <div className="flex items-center gap-2">
-            <Link prefetch={false}
-              href="/reels"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3.5 py-2 rounded-full transition"
-            >
-              ▶ REELS
-            </Link>
-            <Link prefetch={false}
-              href="/"
-              className="bg-[#222] hover:bg-[#FF9900] hover:text-black text-white font-bold text-xs px-3.5 py-2 rounded-full transition"
-            >
-              ← Home
-            </Link>
-          </div>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-3 flex items-center gap-2">

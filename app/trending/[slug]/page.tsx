@@ -183,23 +183,7 @@ export default async function TrendingTopicPage({
       <ReelsHubBar />
       <TrendingHubBar activeSlug={slug} />
 
-      <header className="mb-6 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-            {cfg.h1}
-          </h1>
-          <Link prefetch={false}
-            href="/categories"
-            className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-500 hover:text-amber-300"
-          >
-            Browse All Categories
-          </Link>
-        </div>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
-          {cfg.intro}
-        </p>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <section aria-label={cfg.h1}>
         <ExoNativeAd position="infeed" />

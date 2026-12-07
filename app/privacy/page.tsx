@@ -11,16 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
-          <Link prefetch={false} href="/" className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition">
-            ← Home
-          </Link>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <main className="max-w-4xl mx-auto px-4 py-10 space-y-6 text-sm leading-relaxed text-gray-300">
         <h1 className="text-3xl font-black text-[#FF9900]">Privacy Policy</h1>

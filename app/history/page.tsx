@@ -67,31 +67,7 @@ export default function HistoryPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link prefetch={false} href="/" className="text-3xl font-black tracking-tighter">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
-
-          <div className="flex items-center gap-3">
-            <Link prefetch={false}
-              href="/"
-              className="text-sm font-bold bg-[#222] hover:bg-[#FF9900] hover:text-black px-4 py-2 rounded-full transition"
-            >
-              Home
-            </Link>
-            {userEmail && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="text-sm font-bold bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white px-4 py-2 rounded-full transition cursor-pointer"
-              >
-                Sign Out
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-10">
         <ExoNativeAd position="infeed" />

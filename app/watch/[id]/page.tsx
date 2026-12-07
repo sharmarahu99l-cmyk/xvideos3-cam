@@ -6,7 +6,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
 import VastPreRollPlayer from '../../VastPreRollPlayer';
-import { getSimilarIndianVideos, type FeedVideo } from '../../../lib/smartFeed';
+import { cookies } from 'next/headers';
+import { getRelevantWatchVideos, parseIntentCookie } from '../../../lib/recommendationEngine';
+import { type FeedVideo } from '../../../lib/smartFeed';
 
 export const revalidate = 3600;
 const WATCH_NARROW_TERMS = ['indian', 'desi mms', 'bhabhi', 'telugu', 'amateur', 'homemade', 'couple', 'punjabi', 'tamil', 'mallu'];
@@ -151,13 +153,18 @@ export default async function WatchPage({
   const video = await fetchEpornerVideo(id);
   const { cleanTitle, pageTitle, metaDescription, thumbUrl } = buildWatchSeo(video, id);
 
-  const similarVideos: FeedVideo[] = await getSimilarIndianVideos(
+  const cookieStore = await cookies();
+  const userIntentKeywords = parseIntentCookie(
+    cookieStore.get('isv_intent_kw')?.value
+  );
+  const similarVideos: FeedVideo[] = (await getRelevantWatchVideos(
     cleanTitle,
     video?.keywords || '',
     id,
     relatedPage,
-    25
-  );
+    25,
+    userIntentKeywords
+  )) as FeedVideo[];
 
   const embedUrl =
     video?.embed || `https://www.eporner.com/embed/${encodeURIComponent(id)}/`;
@@ -189,43 +196,7 @@ export default async function WatchPage({
         }}
       />
 
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
-
-          <form action="/" method="GET" className="flex-1 max-w-xl flex items-center gap-2">
-            <input
-              type="text"
-              name="q"
-              placeholder="Search Indian, Desi MMS, Bhabhi, Telugu..."
-              className="w-full bg-[#1a1a1a] text-white text-sm px-4 py-2 rounded-full border border-gray-700 focus:border-[#FF9900] focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 transition"
-            >
-              Search
-            </button>
-          </form>
-
-          <nav className="flex items-center gap-2">
-            <Link prefetch={false}
-              href="/categories"
-              className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
-            >
-              Categories
-            </Link>
-            <Link prefetch={false}
-              href="/reels"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
-            >
-              ▶ REELS
-            </Link>
-          </nav>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
 <section className="mt-5">
@@ -268,7 +239,7 @@ export default async function WatchPage({
           </div>
         </section>
 
-        <section aria-label="Similar Videos" className="mt-8">
+        <section aria-label="Relevant Videos Based on What You Watched" className="mt-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
               Similar Videos
@@ -278,7 +249,7 @@ export default async function WatchPage({
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             {similarVideos.map((item) => (
-              <Link prefetch={false} key={item.id} href={`/watch/${item.id}`} className="block">
+              <Link prefetch={false} key={item.id} href={`/watch/${item.id}`} data-video-title={item.title || ''} data-video-keywords={item.keywords || ''} className="block">
                 <VideoCard video={item as never} />
               </Link>
             ))}

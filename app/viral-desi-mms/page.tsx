@@ -78,34 +78,7 @@ export default async function ViralDesiMmsPage({
       />
 
       {/* Top Navigation Bar */}
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
-
-          <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-3">
-            <Link prefetch={false}
-              href="/"
-              className="bg-[#222] hover:bg-[#FF9900] hover:text-black text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full transition"
-            >
-              🏠 Main Page
-            </Link>
-            <Link prefetch={false}
-              href="/reels"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs sm:text-sm px-3.5 py-2 rounded-full transition"
-            >
-              ▶ REELS
-            </Link>
-            <Link prefetch={false}
-              href="/categories"
-              className="hidden sm:inline-block bg-[#222] hover:bg-[#FF9900] hover:text-black text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full transition"
-            >
-              Categories
-            </Link>
-          </nav>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
+      <ExoNativeAd position="top" />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Breadcrumb */}

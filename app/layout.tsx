@@ -1,6 +1,9 @@
 import InstantProgressBar from './components/InstantProgressBar';
 import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
+import SiteHeader from './components/SiteHeader';
+import TelegramBanner from './components/TelegramBanner';
+import UserIntentTracker from './components/UserIntentTracker';
 import type { Metadata } from 'next';
 import AgeGate from './AgeGate';
 import './globals.css';
@@ -75,13 +78,16 @@ export default function RootLayout({
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <InstantProgressBar />
+        <UserIntentTracker />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphSchema) }}
         />
         <AgeGate />
-{children}
-<ExoGlobalAds />
+        <SiteHeader />
+        <TelegramBanner />
+        {children}
+        <ExoGlobalAds />
         <DeferredAdScripts />
       </body>
     </html>

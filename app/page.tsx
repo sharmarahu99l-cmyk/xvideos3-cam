@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import ExoNativeAd from './components/ExoNativeAd';
 import AdaptiveNarrowSearch from './components/AdaptiveNarrowSearch';
 import SiteFooter from './components/SiteFooter';
@@ -8,14 +9,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from './VideoCard';
 import { searchUnifiedVideos } from '../lib/keywordFeed';
-import { searchSmartIndianVideos, type FeedVideo } from '../lib/smartFeed';
+import {
+  getMainPageTargetFeed,
+  getIntelligentSearchResults,
+  parseIntentCookie,
+} from '../lib/recommendationEngine';
+import { type FeedVideo } from '../lib/smartFeed';
 import {
   ALL_CATEGORIES,
   NARROW_SEARCH_TERMS,
   toCategorySlug,
 } from './lib/seoData';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   searchParams,
@@ -62,8 +68,15 @@ export default async function HomePage({
   const activeQuery = (params?.q || '').trim();
   const page = Math.max(1, Number(params?.page) || 1);
 
+  const cookieStore = await cookies();
+  const userIntentKeywords = parseIntentCookie(
+    cookieStore.get('isv_intent_kw')?.value
+  );
+
   const [todaysVideos, ...categorySamples] = await Promise.all([
-    searchSmartIndianVideos(activeQuery || 'indian desi', page, 30),
+    activeQuery
+      ? getIntelligentSearchResults(activeQuery, page, 30)
+      : getMainPageTargetFeed(page, 30, userIntentKeywords),
     ...ALL_CATEGORIES.map((cat) =>
       searchUnifiedVideos(
         cat === '18+' ? 'indian 18' : cat.replace(/\s*18\+/g, ''),
@@ -105,52 +118,16 @@ export default async function HomePage({
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#ddd]">
-      <header className="bg-[#111] px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link prefetch={false} href="/" className="text-2xl sm:text-3xl font-black tracking-tighter shrink-0">
-            <span className="text-[#FF9900]">INDIANSEXVIDEO</span><span className="text-white">.TV</span></Link>
+      <ExoNativeAd position="top" />
 
-          <form action="/" method="GET" className="flex-1 max-w-xl flex items-center gap-2">
-            <input
-              type="text"
-              name="q"
-              defaultValue={activeQuery}
-              placeholder="Search Indian, Desi MMS, Bhabhi, Telugu..."
-              className="w-full bg-[#1a1a1a] text-white text-sm px-4 py-2 rounded-full border border-gray-700 focus:border-[#FF9900] focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 transition"
-            >
-              Search
-            </button>
-          </form>
+      <main className="max-w-7xl mx-auto px-4 py-4">
+        <p className="text-xs sm:text-sm text-gray-400">
+          Stream HD Indian and Desi adult videos across curated categories on IndianSexVideo.tv, an 18+ adult video streaming platform.
+        </p>
 
-          <nav className="flex items-center gap-2">
-            <Link
-              prefetch={false}
-              href="/viral-desi-mms"
-              className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
-            >
-              🔥 Viral Desi MMS
-            </Link>
-            <Link
-              prefetch={false}
-              href="/reels"
-              className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
-            >
-              ▶ REELS
-            </Link>
-          </nav>
-        </div>
-      </header>
-        <ExoNativeAd position="top" />
-
-      <main className="max-w-7xl mx-auto px-4 py-6">
-<p>Stream HD Indian and Desi adult videos across curated categories on IndianSexVideo.tv, an 18+ adult video streaming platform.</p>
-{/* 1. Top Visual Category Grid (2 columns mobile, edge-to-edge SmartThumbnail zoom + hover) */}
+        {/* 1. Top Visual Category Grid */}
         {!activeQuery && page === 1 && (
-          <section aria-label="Indian & Desi Video Categories" className="mt-6">
+          <section aria-label="Indian & Desi Video Categories" className="mt-5">
             <div className="flex items-center justify-between mb-3">
               <h1 className="text-lg sm:text-xl font-black text-white">
                 Indian &amp; Desi Sex Video Categories
@@ -185,31 +162,42 @@ export default async function HomePage({
           </section>
         )}
 
-        {/* 2. Category Navigation Tabs & "View All Categories ▼" Directly Above Today's Selection */}
+        {/* 2. Category Navigation Tabs & "View All Categories ▼" Directly Above Feed */}
         {!activeQuery && page === 1 && (
-        <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
-          <div className="flex flex-wrap gap-2">
-            {ALL_CATEGORIES.map((cat) => (
-              <Link
-                prefetch={false}
-                key={cat}
-                href={`/category/${toCategorySlug(cat)}`}
-                className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-          <CategoryDirectory preExisting={[]} groupedSections={groupedSections} />
-        </section>
+          <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
+            <div className="flex flex-wrap gap-2">
+              {ALL_CATEGORIES.map((cat) => (
+                <Link
+                  prefetch={false}
+                  key={cat}
+                  href={`/category/${toCategorySlug(cat)}`}
+                  className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
+                >
+                  {cat}
+                </Link>
+              ))}
+            </div>
+            <CategoryDirectory preExisting={[]} groupedSections={groupedSections} />
+          </section>
         )}
 
-        {/* 3. Today's Selection / Smart Search Feed */}
+        {/* 3. Target-Keyword & Personalized Recommendation Feed */}
         <section aria-label="Today's Selection" className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
-              {activeQuery ? `Search Results: "${activeQuery}"` : "Today's Selection"}
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
+                {activeQuery
+                  ? `Search Results: "${activeQuery}"`
+                  : userIntentKeywords.length > 0
+                    ? 'Recommended For You & Target Desi Selection'
+                    : "Today's Indian & Desi Selection"}
+              </h2>
+              {!activeQuery && userIntentKeywords.length > 0 && (
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Tailored from your recent activity: {userIntentKeywords.slice(0, 4).join(', ')}
+                </p>
+              )}
+            </div>
             {activeQuery && (
               <Link prefetch={false} href="/" className="text-xs text-gray-400 hover:text-white underline">
                 Reset Filter
@@ -219,7 +207,14 @@ export default async function HomePage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {todaysVideos.map((video) => (
-              <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} data-video-title={video.title || ''} data-video-keywords={video.keywords || ''} className="block">
+              <Link
+                prefetch={false}
+                key={video.id}
+                href={`/watch/${video.id}`}
+                data-video-title={video.title || ''}
+                data-video-keywords={video.keywords || ''}
+                className="block"
+              >
                 <VideoCard video={video as never} />
               </Link>
             ))}
