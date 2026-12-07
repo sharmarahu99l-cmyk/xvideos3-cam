@@ -171,6 +171,24 @@ export default async function HomePage({
           </section>
         )}
 
+        {/* Browse Categories Pills (Homepage Page 1 Only) */}
+        {!activeQuery && page === 1 && (
+          <section aria-label="Browse Categories" className="mt-6 bg-[#111] border border-gray-800 rounded-2xl p-4">
+            <div className="flex flex-wrap gap-2">
+              {ALL_CATEGORIES.map((cat) => (
+                <Link
+                  prefetch={false}
+                  key={cat}
+                  href={`/category/${toCategorySlug(cat)}`}
+                  className="text-xs sm:text-sm bg-[#1a1a1a] hover:bg-[#FF9900] hover:text-black text-gray-200 font-semibold px-3.5 py-1.5 rounded-full border border-gray-800 transition"
+                >
+                  {cat}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* 2. Today's Indian & Desi Selection */}
         <section aria-label="Today's Selection" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
