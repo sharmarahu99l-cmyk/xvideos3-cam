@@ -146,10 +146,13 @@ export default async function HomePage({
                   className="group relative aspect-video rounded-xl overflow-hidden bg-[#161616] border border-gray-800 hover:border-[#FF9900] transition block"
                 >
                   {cat.thumb && (
-                    <SmartThumbnail
+                    <img
                       src={cat.thumb}
                       alt={`${cat.name} Videos - IndianSexVideo.tv`}
-                      priority={idx < 4}
+                      loading={idx < 8 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
