@@ -11,14 +11,66 @@ const BROWSER_HEADERS = {
   Accept: 'application/json, text/plain, */*',
 };
 
+function normalizeThumbUrl(raw: unknown): string {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.startsWith('//')) s = 'https:' + s;
+  if (!/^https?:\/\//i.test(s)) return '';
+  const lower = s.toLowerCase();
+  if (
+    lower.includes('no-thumb') ||
+    lower.includes('nothumb') ||
+    lower.includes('noimage') ||
+    lower.includes('no-image') ||
+    lower.includes('placeholder') ||
+    lower.includes('deleted') ||
+    lower.includes('blank.gif') ||
+    lower.includes('spacer.gif') ||
+    lower.includes('default.jpg')
+  ) {
+    return '';
+  }
+  return s
+    .replace(/\/(small|medium)\//gi, '/big/')
+    .replace(/([_-])(small|medium)(\.[a-z]+)$/gi, '$1big$3');
+}
+
 function isValidThumb(src: string): boolean {
-  const s = (src || '').toLowerCase().trim();
-  return (
-    s.startsWith('http') &&
-    !s.includes('no-thumb') &&
-    !s.includes('placeholder') &&
-    !s.includes('blank.gif')
-  );
+  return Boolean(normalizeThumbUrl(src));
+}
+
+function pickBestThumb(v: Record<string, unknown>): {
+  primary: string;
+  thumbs: Array<{ src: string; width: number; height: number }>;
+} {
+  const candidates: Array<{ src: string; width: number; height: number }> = [];
+  const seen = new Set<string>();
+
+  const addCandidate = (rawSrc: unknown, w = 640, h = 360) => {
+    const clean = normalizeThumbUrl(rawSrc);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    candidates.push({ src: clean, width: w, height: h });
+  };
+
+  if (Array.isArray(v?.thumbs)) {
+    const sorted = [...v.thumbs].sort(
+      (a: { width?: number; height?: number }, b: { width?: number; height?: number }) =>
+        (Number(b?.width) || 0) * (Number(b?.height) || 0) -
+        (Number(a?.width) || 0) * (Number(a?.height) || 0)
+    );
+    for (const t of sorted) {
+      addCandidate(t?.src, Number(t?.width) || 640, Number(t?.height) || 360);
+    }
+  }
+
+  addCandidate(v?.default_thumb, 640, 360);
+  addCandidate(v?.thumb, 640, 360);
+
+  return {
+    primary: candidates[0]?.src || '',
+    thumbs: candidates,
+  };
 }
 
 function normalizeTitleKey(title: string): string {
@@ -62,8 +114,8 @@ async function fetchRedTubeByWebsiteTag(
       const v = entry?.video || entry;
       const rawId = String(v?.video_id || v?.id || '').trim();
       const title = String(v?.title || '').trim();
-      const thumb = String(v?.default_thumb || v?.thumb || '').trim();
-      if (!rawId || !title || !isValidThumb(thumb)) continue;
+      const { primary: thumb, thumbs: cleanThumbs } = pickBestThumb(v);
+      if (!rawId || !title || !thumb) continue;
 
       const id = rawId.startsWith('rt_') ? rawId : `rt_${rawId}`;
       const tagList = Array.isArray(v?.tags)
@@ -74,13 +126,7 @@ async function fetchRedTubeByWebsiteTag(
         id,
         title,
         default_thumb: { src: thumb },
-        thumbs: Array.isArray(v?.thumbs)
-          ? v.thumbs.map((t: { src?: string; width?: number; height?: number }) => ({
-              src: t?.src,
-              width: t?.width || 640,
-              height: t?.height || 360,
-            }))
-          : [{ src: thumb, width: 640, height: 360 }],
+        thumbs: cleanThumbs.length > 0 ? cleanThumbs : [{ src: thumb, width: 640, height: 360 }],
         length_min: String(v?.duration || '06:00'),
         views: v?.views ?? 1200,
         keywords: assignWebsiteTags(title, tagList, tag),
@@ -122,8 +168,8 @@ async function fetchPornhubByWebsiteTag(
     for (const v of list) {
       const rawId = String(v?.video_id || '').trim();
       const title = String(v?.title || '').trim();
-      const thumb = String(v?.default_thumb || v?.thumb || '').trim();
-      if (!rawId || !title || !isValidThumb(thumb)) continue;
+      const { primary: thumb, thumbs: cleanThumbs } = pickBestThumb(v);
+      if (!rawId || !title || !thumb) continue;
 
       const id = rawId.startsWith('ph_') ? rawId : `ph_${rawId}`;
       const tagList = Array.isArray(v?.tags)
@@ -134,13 +180,7 @@ async function fetchPornhubByWebsiteTag(
         id,
         title,
         default_thumb: { src: thumb },
-        thumbs: Array.isArray(v?.thumbs)
-          ? v.thumbs.map((t: { src?: string; width?: number; height?: number }) => ({
-              src: t?.src,
-              width: t?.width || 640,
-              height: t?.height || 360,
-            }))
-          : [{ src: thumb, width: 640, height: 360 }],
+        thumbs: cleanThumbs.length > 0 ? cleanThumbs : [{ src: thumb, width: 640, height: 360 }],
         length_min: String(v?.duration || '06:00'),
         views: v?.views ?? 1500,
         keywords: assignWebsiteTags(title, tagList, tag),

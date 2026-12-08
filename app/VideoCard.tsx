@@ -111,6 +111,7 @@ export default function VideoCard({
   const { primary, frames } = useMemo(() => extractPreviewFrames(video), [video]);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [frameIdx, setFrameIdx] = useState(0);
+  const [fallbackIdx, setFallbackIdx] = useState(0);
 
   const startSinglePreview = () => {
     if (frames.length <= 1) return;
@@ -123,6 +124,7 @@ export default function VideoCard({
   const stopPreview = () => {
     setIsPreviewing(false);
     setFrameIdx(0);
+    setFallbackIdx(0);
   };
 
   useEffect(() => {
@@ -160,7 +162,8 @@ export default function VideoCard({
     return () => clearInterval(interval);
   }, [isPreviewing, frames.length]);
 
-  if (!primary) return null;
+  const activePrimary = frames[fallbackIdx] || primary;
+  if (!activePrimary) return null;
 
   const durationText = formatDuration(video.length_sec, video.length_min);
   const viewsText = formatViews(video.views);
@@ -183,7 +186,16 @@ export default function VideoCard({
       className="active:opacity-80 group bg-transparent flex flex-col w-full min-w-0 overflow-hidden"
     >
       <div className="relative w-full aspect-video bg-[#111] overflow-hidden rounded-lg border border-gray-800/70">
-        <SmartThumbnail src={primary} alt={video.title} priority={priority} />
+        <div
+          className="w-full h-full"
+          onErrorCapture={() => {
+            if (fallbackIdx + 1 < frames.length) {
+              setFallbackIdx((prev) => prev + 1);
+            }
+          }}
+        >
+          <SmartThumbnail src={activePrimary} alt={video.title} priority={priority} />
+        </div>
 
         {activePreviewSrc && activePreviewSrc !== primary && (
           <img
