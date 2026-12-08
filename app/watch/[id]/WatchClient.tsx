@@ -152,7 +152,11 @@ export default function WatchClient({
     ) => {
       setLoadingRelated(true);
 
-      const ctx = extractSmartTopics(targetVideo?.title || id, targetVideo?.keywords || '');
+      const vidTitle = targetVideo?.title || id;
+      const vidKeywords = targetVideo?.keywords || '';
+      const vidDuration = String(targetVideo?.length_min || targetVideo?.length_sec || '');
+
+      const ctx = extractSmartTopics(vidTitle, vidKeywords);
       setDetectedTopics(ctx.topics);
 
       const excludeIds = new Set<string>([id]);
@@ -160,37 +164,44 @@ export default function WatchClient({
         targetVideo?.title ? [normalizeTitleKey(targetVideo.title)] : []
       );
 
-      if (topicFilter !== 'ALL') {
-        // Fetch targeted results specifically for the clicked keyword using 2 different sort orders
-        const [popularForTopic, topRatedForTopic] = await Promise.all([
-          fetchBatch(topicFilter, pageNum, 20, 'most-popular'),
-          fetchBatch(topicFilter, pageNum, 20, 'top-rated'),
-        ]);
-        const blended = rankAndBlendSimilarVideos(
-          [popularForTopic, topRatedForTopic],
-          [topicFilter],
-          excludeIds,
-          excludeTitles,
-          25
-        );
-        setRelated(blended);
-        setLoadingRelated(false);
-        return;
-      }
+      try {
+        const params = new URLSearchParams({
+          mode: 'similar',
+          title: topicFilter !== 'ALL' ? topicFilter : vidTitle,
+          keywords: topicFilter !== 'ALL' ? topicFilter : vidKeywords,
+          exclude: id,
+          duration: vidDuration,
+          page: String(pageNum),
+          per_page: '25',
+        });
 
-      // For ALL: fetch each distinct topic with varied sort orders & pages so every pill gives unique variety
-      const topicsToQuery = ctx.topics.slice(0, 4);
-      const sortModes = ['most-popular', 'top-rated', 'top-weekly', 'latest'];
+        const res = await fetch(`/api/search?${params.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            const cleanList = (data as WatchVideo[]).filter((item) => {
+              if (!validThumb(item) || excludeIds.has(item.id)) return false;
+              const tKey = normalizeTitleKey(item.title);
+              if (tKey && excludeTitles.has(tKey)) return false;
+              excludeIds.add(item.id);
+              if (tKey) excludeTitles.add(tKey);
+              return true;
+            });
+            if (cleanList.length > 0) {
+              setRelated(cleanList.slice(0, 25));
+              setLoadingRelated(false);
+              return;
+            }
+          }
+        }
+      } catch {}
 
-      const batches = await Promise.all(
-        topicsToQuery.map((topic, idx) =>
-          fetchBatch(topic, pageNum + (idx % 2), 14, sortModes[idx % sortModes.length])
-        )
-      );
-
+      // Fallback if API request fails
+      const fallbackQuery = topicFilter !== 'ALL' ? topicFilter : ctx.topics[0] || vidTitle;
+      const fallbackBatch = await fetchBatch(fallbackQuery, pageNum, 25, 'most-popular');
       const blended = rankAndBlendSimilarVideos(
-        batches,
-        topicsToQuery,
+        [fallbackBatch],
+        topicFilter !== 'ALL' ? [topicFilter] : ctx.topics,
         excludeIds,
         excludeTitles,
         25

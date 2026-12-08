@@ -319,30 +319,57 @@ export async function searchInsideSixEpornerTags(
     return fetchAllSixEpornerTags(safePage, safeLimit, 'latest');
   }
 
-  const matchedSiteTag =
-    WEBSITE_TAGS.find((t) => t === clean) ||
-    WEBSITE_TAGS.find((t) => clean.includes(t) || t.includes(clean)) ||
-    clean;
+  // Only match exact full tag (never collapse "desi anal" down to just "desi" or "indian")
+  const exactSiteTag = WEBSITE_TAGS.find((t) => t === clean) || clean;
 
-  // Fetch exact page from upstream APIs for this tag/query
-  const results = await queryWebsiteTagVideos(matchedSiteTag, safePage, safeLimit);
-  if (results.length >= safeLimit) {
-    return results.slice(0, safeLimit);
+  // Query upstream APIs directly with the full niche query & page
+  const directResults = await queryWebsiteTagVideos(exactSiteTag, safePage, safeLimit);
+
+  // Rank exact phrase & multi-token matches highest
+  const tokens = clean.split(/\s+/).filter((w) => w.length >= 2);
+  directResults.sort((a, b) => {
+    const aHay = `${a.title} ${a.keywords || ''}`.toLowerCase();
+    const bHay = `${b.title} ${b.keywords || ''}`.toLowerCase();
+    const aScore =
+      (aHay.includes(clean) ? 25 : 0) +
+      tokens.reduce((acc, tok) => acc + (aHay.includes(tok) ? 6 : 0), 0);
+    const bScore =
+      (bHay.includes(clean) ? 25 : 0) +
+      tokens.reduce((acc, tok) => acc + (bHay.includes(tok) ? 6 : 0), 0);
+    return bScore - aScore;
+  });
+
+  if (directResults.length >= safeLimit) {
+    return directResults.slice(0, safeLimit);
   }
 
-  // Pad only with unseen videos from a page-offset slice of the deduplicated catalog so pages never duplicate
-  const seenIds = new Set(results.map((v) => v.id));
-  const seenTitles = new Set(results.map((v) => normalizeTitleKey(v.title)));
-  const offsetPagePool = await fetchAllSixEpornerTags(safePage + 2, safeLimit * 2, 'latest');
+  // If fewer than safeLimit results exist for a narrow phrase, try the core non-generic niche word
+  const nicheWord = tokens.find((w) => !['indian', 'desi', 'sex', 'porn', 'xxx', 'video', 'videos', 'hd', '4k'].includes(w));
+  const seenIds = new Set(directResults.map((v) => v.id));
+  const seenTitles = new Set(directResults.map((v) => normalizeTitleKey(v.title)));
 
-  for (const item of offsetPagePool) {
+  if (nicheWord && nicheWord !== clean) {
+    const nicheBatch = await queryWebsiteTagVideos(nicheWord, safePage, safeLimit);
+    for (const item of nicheBatch) {
+      const tKey = normalizeTitleKey(item.title);
+      if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+      seenIds.add(item.id);
+      if (tKey) seenTitles.add(tKey);
+      directResults.push(item);
+      if (directResults.length >= safeLimit) return directResults.slice(0, safeLimit);
+    }
+  }
+
+  // Final padding strictly from a page-offset slice of the deduplicated catalog (zero cross-page repeats)
+  const offsetSlice = await fetchAllSixEpornerTags(safePage + 3, safeLimit * 2, 'latest');
+  for (const item of offsetSlice) {
     const tKey = normalizeTitleKey(item.title);
     if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
     seenIds.add(item.id);
     if (tKey) seenTitles.add(tKey);
-    results.push(item);
-    if (results.length >= safeLimit) break;
+    directResults.push(item);
+    if (directResults.length >= safeLimit) break;
   }
 
-  return results.slice(0, safeLimit);
+  return directResults.slice(0, safeLimit);
 }
