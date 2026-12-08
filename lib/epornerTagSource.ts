@@ -9,17 +9,24 @@ export const ALLOWED_EPORNER_TAGS = [
   { slug: 'sex-mms', query: 'sex mms', url: 'https://www.eporner.com/tag/sex-mms/' },
 ] as const;
 
+const SORT_ROTATION = ['latest', 'most-popular', 'top-weekly', 'top-monthly', 'top-rated'] as const;
+
 const BROWSER_HEADERS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-  Accept: 'application/json, text/html, */*;q=0.8',
+  Accept: 'application/json, text/plain, */*',
   'Accept-Language': 'en-US,en;q=0.9',
 };
 
 function isValidThumbUrl(src: string): boolean {
   const lower = (src || '').toLowerCase().trim();
   if (!lower.startsWith('http')) return false;
-  if (lower.includes('no-thumb') || lower.includes('placeholder') || lower.includes('deleted') || lower.includes('blank.gif')) {
+  if (
+    lower.includes('no-thumb') ||
+    lower.includes('placeholder') ||
+    lower.includes('deleted') ||
+    lower.includes('blank.gif')
+  ) {
     return false;
   }
   return true;
@@ -44,7 +51,10 @@ function normalizeApiVideos(list: unknown[], tagLabel: string): UnifiedVideo[] {
       length_min: v?.length_min as string | number | undefined,
       length_sec: v?.length_sec as string | number | undefined,
       views: (v?.views as string | number) ?? 0,
-      keywords: typeof v?.keywords === 'string' && v.keywords.trim() ? v.keywords : `${tagLabel}, desi, desi mms`,
+      keywords:
+        typeof v?.keywords === 'string' && v.keywords.trim()
+          ? v.keywords
+          : `${tagLabel}, desi, desi mms`,
       embed:
         typeof v?.embed === 'string' && v.embed.startsWith('http')
           ? v.embed
@@ -56,134 +66,69 @@ function normalizeApiVideos(list: unknown[], tagLabel: string): UnifiedVideo[] {
   return out;
 }
 
-function parseTagPageHtml(html: string, tagLabel: string): UnifiedVideo[] {
-  const results: UnifiedVideo[] = [];
-  const seen = new Set<string>();
-
-  // Match any anchor linking to /video-ID/ or /hd-porn/ID/ across Eporner tag HTML layouts
-  const linkRegex = /<a\b[^>]*href="\/(?:video-|hd-porn\/)([A-Za-z0-9_-]{6,20})\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match: RegExpExecArray | null;
-
-  while ((match = linkRegex.exec(html)) !== null) {
-    const id = match[1].trim();
-    if (!id || seen.has(id)) continue;
-
-    const inner = match[2] || '';
-    const windowStart = Math.max(0, match.index - 600);
-    const windowEnd = Math.min(html.length, match.index + match[0].length + 1400);
-    const context = html.slice(windowStart, windowEnd);
-
-    const imgMatch =
-      context.match(/<img[^>]+(?:data-src|data-original|src)="(https?:\/\/[^"]+)"/i) ||
-      context.match(/https?:\/\/static[^"'\s]+\.(?:jpg|jpeg|webp)/i);
-    const rawThumb = imgMatch?.[1] || imgMatch?.[0] || '';
-    if (!isValidThumbUrl(rawThumb)) continue;
-
-    const thumb = rawThumb
-      .replace(/\/(small|medium)\//gi, '/big/')
-      .replace(/[_-](small|medium)(\.[a-z]+)$/gi, '_big$2');
-
-    const titleAttr =
-      match[0].match(/\btitle="([^"]+)"/i)?.[1] ||
-      context.match(/<img[^>]+alt="([^"]+)"/i)?.[1] ||
-      inner.replace(/<[^>]+>/g, '');
-
-    const title = titleAttr
-      .replace(/&amp;/gi, '&')
-      .replace(/&quot;/gi, '"')
-      .replace(/&#039;|&apos;/gi, "'")
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (!title || title.length < 4 || /^(watch|hd|4k|video)$/i.test(title)) continue;
-
-    const durMatch = context.match(/class="[^"]*mbtim[^"]*"[^>]*>\s*([0-9:]{3,8})\s*</i);
-    const viewsMatch = context.match(/class="[^"]*mbvie[^"]*"[^>]*>\s*([0-9.,KMBkmb]+)\s*</i);
-
-    seen.add(id);
-    results.push({
-      id,
-      title,
-      default_thumb: { src: thumb },
-      thumbs: [{ src: thumb, width: 640, height: 360 }],
-      length_min: durMatch?.[1]?.trim() || '05:00',
-      views: viewsMatch?.[1]?.trim() || '1.5K',
-      keywords: `${tagLabel}, indian, desi, desi mms`,
-      embed: `https://www.eporner.com/embed/${id}/`,
-      url: `/watch/${id}`,
-      rate: '4.8',
-    });
-  }
-
-  return results;
-}
-
-async function fetchSingleTagSource(
-  tag: (typeof ALLOWED_EPORNER_TAGS)[number],
-  page: number,
-  order: string = 'latest'
+async function queryTagApi(
+  tagQuery: string,
+  apiPage: number,
+  perPage: number,
+  order: string
 ): Promise<UnifiedVideo[]> {
-  const safePage = Math.max(1, page);
-
-  // 1. Try direct tag URL scrape first (only on default order)
-  if (!order || order === 'latest') {
-    try {
-      const targetUrl = safePage === 1 ? tag.url : `${tag.url}${safePage}/`;
-      const htmlRes = await fetch(targetUrl, {
-        next: { revalidate: 180 },
-        signal: AbortSignal.timeout(3000),
-        headers: {
-          ...BROWSER_HEADERS,
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          Referer: 'https://www.eporner.com/',
-        },
-      });
-      if (htmlRes.ok) {
-        const html = await htmlRes.text();
-        const parsed = parseTagPageHtml(html, tag.query);
-        if (parsed.length > 0) return parsed;
-      }
-    } catch {}
-  }
-
-  // 2. Reliable Eporner JSON API locked to each of your 6 exact tag queries (never blocked on Vercel)
-  const sortParam =
+  const safeOrder =
     order && order !== 'default'
-      ? `&order=${encodeURIComponent(order === 'most_viewed' ? 'most-popular' : order)}`
-      : '&order=latest';
+      ? order === 'most_viewed'
+        ? 'most-popular'
+        : order
+      : 'latest';
 
-  const apiUrl = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
-    tag.query
-  )}&per_page=20&page=${safePage}${sortParam}&lq=1&thumbsize=big&format=json`;
+  const url = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
+    tagQuery
+  )}&per_page=${perPage}&page=${apiPage}&order=${encodeURIComponent(
+    safeOrder
+  )}&lq=1&thumbsize=big&format=json`;
 
   try {
-    const res = await fetch(apiUrl, {
+    const res = await fetch(url, {
+      // 3-minute edge cache with instant stale-while-revalidate so pages 1..10+ load immediately
       next: { revalidate: 180 },
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(4000),
       headers: BROWSER_HEADERS,
     });
     if (!res.ok) return [];
     const data = await res.json();
-    return normalizeApiVideos(data?.videos, tag.query);
+    return normalizeApiVideos(data?.videos, tagQuery);
   } catch {
     return [];
   }
 }
 
 /**
- * Fetches and interleaves videos strictly from your 6 specified Eporner tag sources.
- * Auto-refreshes every 180 seconds (3 minutes) as new videos are uploaded.
+ * Builds a deep, deduplicated multi-hundred video pool from your 6 exact Eporner tag sources
+ * so Page 1 through Page 10+ are always 100% populated and load instantaneously.
  */
-export async function fetchAllSixEpornerTags(
-  page: number = 1,
-  limit: number = 30,
+async function buildDeepSixTagPool(
+  blockIndex: number,
   order: string = 'latest'
 ): Promise<UnifiedVideo[]> {
-  const safePage = Math.max(1, page);
+  // Each blockIndex (0 = pages 1-10, 1 = pages 11-20, etc.) pulls up to 100 items per tag (up to 600 unique videos per block)
+  const apiPage = Math.max(1, blockIndex + 1);
+  const effectiveOrder =
+    blockIndex === 0 && (!order || order === 'latest')
+      ? 'latest'
+      : order && order !== 'latest'
+        ? order
+        : SORT_ROTATION[blockIndex % SORT_ROTATION.length];
 
   const batches = await Promise.all(
-    ALLOWED_EPORNER_TAGS.map((tag) => fetchSingleTagSource(tag, safePage, order))
+    ALLOWED_EPORNER_TAGS.map((tag) => queryTagApi(tag.query, apiPage, 100, effectiveOrder))
   );
+
+  // If a deeper block (e.g. apiPage > 1) returned thin results for narrow tags, supplement from 'desi' & 'desi mms' deeper pages
+  if (batches.every((b) => b.length === 0) && apiPage > 1) {
+    const fallbackBatches = await Promise.all([
+      queryTagApi('desi', apiPage, 100, 'latest'),
+      queryTagApi('desi mms', apiPage, 100, 'latest'),
+    ]);
+    batches.push(...fallbackBatches);
+  }
 
   const seenIds = new Set<string>();
   const interleaved: UnifiedVideo[] = [];
@@ -198,11 +143,44 @@ export async function fetchAllSixEpornerTags(
     }
   }
 
-  return interleaved.slice(0, limit);
+  return interleaved;
 }
 
 /**
- * Searches strictly inside your 6 specified Eporner tag sources, keeping every search term & category working.
+ * Fetches and interleaves videos strictly from your 6 specified Eporner tag sources.
+ * Guarantees at least the first 10 pages (300+ videos) load immediately with zero empty pages.
+ */
+export async function fetchAllSixEpornerTags(
+  page: number = 1,
+  limit: number = 30,
+  order: string = 'latest'
+): Promise<UnifiedVideo[]> {
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.max(1, limit);
+
+  // Group pages into 10-page blocks (300 videos per block) cached on Vercel Edge so pages 1..10 share one warm cache entry
+  const pagesPerBlock = Math.max(1, Math.floor(300 / safeLimit));
+  const blockIndex = Math.floor((safePage - 1) / pagesPerBlock);
+  const offsetInBlock = ((safePage - 1) % pagesPerBlock) * safeLimit;
+
+  const pool = await buildDeepSixTagPool(blockIndex, order);
+  if (pool.length === 0) return [];
+
+  if (offsetInBlock + safeLimit <= pool.length) {
+    return pool.slice(offsetInBlock, offsetInBlock + safeLimit);
+  }
+
+  // Wrap cleanly within the pool if fewer than 300 unique items exist in this block so no page is ever empty
+  const out: UnifiedVideo[] = [];
+  for (let i = 0; i < safeLimit; i++) {
+    out.push(pool[(offsetInBlock + i) % pool.length]);
+  }
+  return out;
+}
+
+/**
+ * Searches strictly inside your 6 specified Eporner tag sources, keeping every search term,
+ * category page, and pagination (pages 1..10+) full and fast.
  */
 export async function searchInsideSixEpornerTags(
   query: string,
@@ -211,27 +189,14 @@ export async function searchInsideSixEpornerTags(
 ): Promise<UnifiedVideo[]> {
   const clean = query.toLowerCase().trim();
   const safePage = Math.max(1, page);
+  const safeLimit = Math.max(1, limit);
 
   if (!clean || clean === 'all' || clean === 'desi' || clean === 'indian') {
-    return fetchAllSixEpornerTags(safePage, limit, 'latest');
+    return fetchAllSixEpornerTags(safePage, safeLimit, 'latest');
   }
 
-  // Pull deep pool across pages 1..3 of your 6 tag sources to match search terms accurately
-  const pagesToCheck = safePage === 1 ? [1, 2, 3] : [safePage, safePage + 1];
-  const multiPageResults = await Promise.all(
-    pagesToCheck.map((p) => fetchAllSixEpornerTags(p, 120, 'latest'))
-  );
-
-  const seen = new Set<string>();
-  const pool: UnifiedVideo[] = [];
-  for (const list of multiPageResults) {
-    for (const item of list) {
-      if (!item?.id || seen.has(item.id)) continue;
-      seen.add(item.id);
-      pool.push(item);
-    }
-  }
-
+  // 1. Filter across the cached 6-tag pool first
+  const pool = await buildDeepSixTagPool(0, 'latest');
   const tokens = clean
     .split(/\s+/)
     .map((t) => t.trim())
@@ -251,41 +216,38 @@ export async function searchInsideSixEpornerTags(
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.video);
 
-  if (scored.length >= limit) {
-    return scored.slice(0, limit);
+  const startIdx = (safePage - 1) * safeLimit;
+  if (scored.length >= startIdx + safeLimit) {
+    return scored.slice(startIdx, startIdx + safeLimit);
   }
 
-  // Supplement with direct Eporner search scoped to Desi/MMS so every narrow term & category always loads
-  try {
-    const scopedQuery = /\b(desi|indian|mms)\b/i.test(clean) ? clean : `desi ${clean}`;
-    const res = await fetch(
-      `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
-        scopedQuery
-      )}&per_page=${limit}&page=${safePage}&order=latest&lq=1&thumbsize=big&format=json`,
-      {
-        next: { revalidate: 180 },
-        signal: AbortSignal.timeout(4000),
-        headers: BROWSER_HEADERS,
-      }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const extra = normalizeApiVideos(data?.videos, scopedQuery);
-      const existingIds = new Set(scored.map((v) => v.id));
-      for (const item of extra) {
-        if (!existingIds.has(item.id)) {
-          existingIds.add(item.id);
-          scored.push(item);
-        }
-      }
+  // 2. Supplement with direct Eporner API query for the exact search/category term & page
+  const scopedQuery = /\b(desi|indian|mms)\b/i.test(clean) ? clean : `desi ${clean}`;
+  const directMatches = await queryTagApi(scopedQuery, safePage, safeLimit, 'latest');
+
+  const combined: UnifiedVideo[] = [...scored.slice(startIdx)];
+  const seen = new Set(combined.map((v) => v.id));
+
+  for (const item of directMatches) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      combined.push(item);
     }
-  } catch {}
-
-  if (scored.length >= limit) {
-    return scored.slice(0, limit);
   }
 
-  const scoredIds = new Set(scored.map((v) => v.id));
-  const filler = pool.filter((v) => !scoredIds.has(v.id));
-  return [...scored, ...filler].slice(0, limit);
+  if (combined.length >= safeLimit) {
+    return combined.slice(0, safeLimit);
+  }
+
+  // 3. Pad remaining slots from the 6-tag pool at this page offset so pages 1..10 never show empty
+  const fallbackSlice = await fetchAllSixEpornerTags(safePage, safeLimit, 'latest');
+  for (const item of fallbackSlice) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      combined.push(item);
+    }
+    if (combined.length >= safeLimit) break;
+  }
+
+  return combined.slice(0, safeLimit);
 }
