@@ -1,8 +1,7 @@
-import { fastApiFetch } from "../../lib/fastFetch";
 import { NextRequest, NextResponse } from 'next/server';
-import { getHourlyKeywordFeed } from '../../../lib/keywordFeed';
+import { getHourlyKeywordFeed, searchUnifiedVideos } from '../../../lib/keywordFeed';
 
-export const revalidate = 3600;
+export const revalidate = 180;
 
 export interface ReelItem {
   id: string;
@@ -24,76 +23,27 @@ export async function GET(req: NextRequest) {
     orderingParam === 'rating' || orderingParam === 'top-rated'
       ? 'top-rated'
       : orderingParam === 'mostviewed' || orderingParam === 'most-popular'
-      ? 'most-popular'
-      : 'latest';
+        ? 'most-popular'
+        : 'latest';
 
-  // Default Reels feed ('', 'desi', 'reels'): strictly disjoint hourly keyword + xHamster feed
-  if (!rawQuery || rawQuery === 'desi' || rawQuery === 'reels') {
-    const items = await getHourlyKeywordFeed('reels', page, 18, order);
-    const out: ReelItem[] = items.map((v) => ({
-      id: v.id,
-      title: v.title,
-      default_thumb: v.default_thumb,
-      length_min: v.length_min,
-      length_sec: v.length_sec,
-      views: v.views ?? 0,
-      keywords: v.keywords || 'indian sex reels, desi sex reels',
-    }));
+  const items =
+    !rawQuery || rawQuery === 'desi' || rawQuery === 'reels'
+      ? await getHourlyKeywordFeed('reels', page, 18, order)
+      : await searchUnifiedVideos(rawQuery, page, 18, order);
 
-    return NextResponse.json(out, {
-      headers: {
-        'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    });
-  }
+  const out: ReelItem[] = items.map((v) => ({
+    id: v.id,
+    title: v.title,
+    default_thumb: v.default_thumb,
+    length_min: v.length_min,
+    length_sec: v.length_sec,
+    views: v.views ?? 0,
+    keywords: v.keywords || 'desi mms, viral desi, indiansexvideo.tv',
+  }));
 
-  // Specific topic filter inside Reels player
-  try {
-    const url = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
-      rawQuery
-    )}&per_page=18&page=${page}&order=${encodeURIComponent(order)}&lq=1&thumbsize=big&format=json`;
-
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(3000),
-      next: { revalidate: 3600 },
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        Accept: 'application/json',
-      },
-    });
-
-    if (!res.ok) {
-      return NextResponse.json([], { headers: { 'Cache-Control': 'public, s-maxage=300' } });
-    }
-
-    const data = await res.json();
-    const list = Array.isArray(data?.videos) ? data.videos : [];
-    const out: ReelItem[] = [];
-
-    for (const v of list) {
-      const vidId = String(v?.id || '').trim();
-      const title = String(v?.title || '').trim();
-      const thumb = String(v?.default_thumb?.src || '').trim();
-      if (!vidId || !title || !thumb.startsWith('http')) continue;
-
-      out.push({
-        id: vidId,
-        title,
-        default_thumb: { src: thumb },
-        length_min: v?.length_min,
-        length_sec: v?.length_sec,
-        views: v?.views ?? 0,
-        keywords: typeof v?.keywords === 'string' ? v.keywords : '',
-      });
-    }
-
-    return NextResponse.json(out, {
-      headers: {
-        'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    });
-  } catch {
-    return NextResponse.json([], { headers: { 'Cache-Control': 'public, s-maxage=300' } });
-  }
+  return NextResponse.json(out, {
+    headers: {
+      'Cache-Control': 'public, max-age=120, s-maxage=180, stale-while-revalidate=600',
+    },
+  });
 }
