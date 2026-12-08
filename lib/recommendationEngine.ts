@@ -1,16 +1,27 @@
 import {
-  getHourlyKeywordFeed,
   searchUnifiedVideos,
+  getPinnedVideos,
+  getHourlySeed,
   type UnifiedVideo,
 } from './keywordFeed';
+import { getSimilarIndianVideos } from './smartFeed';
 
 export const WEBSITE_TARGET_KEYWORDS: string[] = [
-  'desi',
+  'indian sex video',
   'desi mms',
-  'desi mms viral',
-  'new desi mms',
-  'desi mms free',
-  'sex mms',
+  'indian bhabhi',
+  'desi aunty',
+  'hindi audio sex',
+  'indian amateur',
+  'desi viral mms',
+  'indian homemade',
+  'telugu sex',
+  'bengali bhabhi',
+  'indian couple',
+  'desi girlfriend',
+  'punjabi desi',
+  'indian web series',
+  'desi saree',
 ];
 
 const STOP_WORDS = new Set([
@@ -52,11 +63,63 @@ export function parseIntentCookie(rawCookieValue?: string): string[] {
   }
 }
 
+function scoreVideoRelevance(video: UnifiedVideo, intentTerms: string[]): number {
+  const haystack = `${video.title || ''} ${video.keywords || ''}`.toLowerCase();
+  let score = 0;
+  for (let i = 0; i < intentTerms.length; i++) {
+    const term = intentTerms[i].toLowerCase();
+    if (!term) continue;
+    const weight = Math.max(1, 8 - i);
+    if (haystack.includes(term)) {
+      score += term.includes(' ') ? weight * 3 : weight * 2;
+    }
+  }
+  if (/\b(indian|desi|bhabhi|aunty|hindi|telugu|tamil|bengali|mallu|punjabi|bollywood)\b/i.test(haystack)) {
+    score += 4;
+  }
+  return score;
+}
+
 export async function getMainPageTargetFeed(
   page: number = 1,
   perPage: number = 30
 ): Promise<UnifiedVideo[]> {
-  return getHourlyKeywordFeed('main', page, perPage, '');
+  const seed = getHourlySeed();
+  const safePage = Math.max(1, page);
+
+  const primaryTarget =
+    WEBSITE_TARGET_KEYWORDS[(seed + safePage - 1) % WEBSITE_TARGET_KEYWORDS.length];
+  const secondaryTarget =
+    WEBSITE_TARGET_KEYWORDS[(seed + safePage + 4) % WEBSITE_TARGET_KEYWORDS.length];
+
+  const [batch1, batch2] = await Promise.all([
+    searchUnifiedVideos(primaryTarget, safePage, 20, ''),
+    searchUnifiedVideos(secondaryTarget, Math.max(1, Math.ceil(safePage / 2)), 16, ''),
+  ]);
+
+  const seenIds = new Set<string>();
+  const pool: UnifiedVideo[] = [];
+
+  if (safePage === 1) {
+    for (const p of getPinnedVideos()) {
+      if (!seenIds.has(p.id)) {
+        seenIds.add(p.id);
+        pool.push(p);
+      }
+    }
+  }
+
+  const maxLen = Math.max(batch1.length, batch2.length);
+  for (let i = 0; i < maxLen; i++) {
+    for (const batch of [batch1, batch2]) {
+      const item = batch[i];
+      if (!item?.id || seenIds.has(item.id)) continue;
+      seenIds.add(item.id);
+      pool.push(item);
+    }
+  }
+
+  return pool.slice(0, perPage);
 }
 
 export async function getIntelligentSearchResults(
@@ -66,21 +129,32 @@ export async function getIntelligentSearchResults(
 ): Promise<UnifiedVideo[]> {
   const clean = rawQuery.trim();
   if (!clean) return getMainPageTargetFeed(page, perPage);
-  return searchUnifiedVideos(clean, page, perPage, '');
-}
 
-const REGIONAL_MODIFIERS = [
-  'desi', 'indian', 'hindi', 'telugu', 'tamil', 'bengali', 'mallu', 'punjabi', 'pakistani', 'bollywood',
-];
+  const safePage = Math.max(1, page);
+  const hasDesiToken = /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|pakistani)\b/i.test(clean);
+  const secondaryQuery = hasDesiToken ? clean.split(/\s+/)[0] || 'indian desi' : `indian ${clean}`;
 
-const NICHE_TOPICS = [
-  'anal', 'bhabhi', 'aunty', 'blowjob', 'homemade', 'mms', 'teen', 'milf', 'wife', 'girlfriend',
-  'couple', 'village', 'maid', 'threesome', 'lesbian', 'boobs', 'big ass', 'hardcore', 'outdoor',
-  'public', 'teacher', 'student', 'saree', 'hotel', 'car', 'webcam', 'solo', 'masturbation', 'virgins',
-];
+  const [primaryBatch, secondaryBatch] = await Promise.all([
+    searchUnifiedVideos(clean, safePage, 25, ''),
+    secondaryQuery.toLowerCase() !== clean.toLowerCase()
+      ? searchUnifiedVideos(secondaryQuery, 1, 15, '')
+      : Promise.resolve([]),
+  ]);
 
-function cleanWatchTitleKey(title: string): string {
-  return (title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const seenIds = new Set<string>();
+  const combined: UnifiedVideo[] = [];
+  for (const item of [...primaryBatch, ...secondaryBatch]) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push(item);
+  }
+
+  const rankTerms = [clean.toLowerCase(), ...extractIntentKeywords(clean)];
+  combined.sort(
+    (a, b) => scoreVideoRelevance(b, rankTerms) - scoreVideoRelevance(a, rankTerms)
+  );
+
+  return combined.slice(0, perPage);
 }
 
 export async function getRelevantWatchVideos(
@@ -90,90 +164,11 @@ export async function getRelevantWatchVideos(
   page: number = 1,
   perPage: number = 25
 ): Promise<UnifiedVideo[]> {
-  const safePage = Math.max(1, page);
-  const safePerPage = Math.max(1, perPage);
-  const combinedText = `${clickedTitle} ${clickedKeywords}`.toLowerCase();
-
-  // 1. Detect exact regional modifier (e.g., "desi", "indian") and niche topic (e.g., "anal", "bhabhi")
-  const matchedRegion = REGIONAL_MODIFIERS.find((r) => new RegExp(`\\b${r}\\b`, 'i').test(combinedText)) || '';
-  const matchedTopics = NICHE_TOPICS.filter((t) => new RegExp(`\\b${t.replace(/\s+/g, '\\s+')}\\b`, 'i').test(combinedText));
-  const fallbackKeywords = extractIntentKeywords(combinedText);
-
-  const primaryTopic = matchedTopics[0] || fallbackKeywords[0] || 'desi mms';
-  const secondaryTopic = matchedTopics[1] || fallbackKeywords[1] || '';
-
-  // 2. Build ordered query ladder:
-  //    - If clicked video is "Desi Anal" -> ["desi anal", "indian anal", "anal", ...]
-  //    - If clicked video is "Anal" (no desi modifier) -> ["anal", "anal sex", "indian anal", ...]
-  const queryLadder: string[] = [];
-  if (matchedRegion && primaryTopic && !primaryTopic.includes(matchedRegion)) {
-    queryLadder.push(`${matchedRegion} ${primaryTopic}`);
-    if (matchedRegion === 'desi') queryLadder.push(`indian ${primaryTopic}`);
-    if (matchedRegion === 'indian') queryLadder.push(`desi ${primaryTopic}`);
-  }
-  if (primaryTopic) queryLadder.push(primaryTopic);
-  if (secondaryTopic) {
-    if (matchedRegion && !secondaryTopic.includes(matchedRegion)) {
-      queryLadder.push(`${matchedRegion} ${secondaryTopic}`);
-    }
-    queryLadder.push(secondaryTopic);
-  }
-  for (const kw of fallbackKeywords) {
-    queryLadder.push(kw);
-  }
-  if (matchedRegion) {
-    queryLadder.push(`${matchedRegion} mms`, matchedRegion);
-  }
-  queryLadder.push('desi mms', 'indian');
-
-  const uniqueQueries = Array.from(new Set(queryLadder.map((q) => q.trim().toLowerCase()).filter(Boolean)));
-
-  // 3. Accumulate strictly unique videos across pages 1..safePage so zero videos repeat when paginating
-  const neededCount = safePage * safePerPage;
-  const seenIds = new Set<string>(excludeId ? [excludeId] : []);
-  const seenTitles = new Set<string>(clickedTitle ? [cleanWatchTitleKey(clickedTitle)] : []);
-  const accumulated: UnifiedVideo[] = [];
-
-  for (let qIdx = 0; qIdx < uniqueQueries.length && accumulated.length < neededCount; qIdx++) {
-    const q = uniqueQueries[qIdx];
-    // Pull up to 2 upstream pages per query tier before transitioning seamlessly to the next resembling query
-    const maxUpstreamPages = qIdx === 0 ? Math.min(3, safePage + 1) : 2;
-    for (let upPage = 1; upPage <= maxUpstreamPages && accumulated.length < neededCount; upPage++) {
-      const batch = await searchUnifiedVideos(q, upPage, 40, '');
-      if (!batch || batch.length === 0) break;
-
-      // Prioritize items matching the primary topic/region on the first tier
-      const sortedBatch =
-        qIdx === 0
-          ? [...batch].sort((a, b) => {
-              const aHay = `${a.title} ${a.keywords || ''}`.toLowerCase();
-              const bHay = `${b.title} ${b.keywords || ''}`.toLowerCase();
-              const aScore =
-                (primaryTopic && aHay.includes(primaryTopic) ? 10 : 0) +
-                (matchedRegion && aHay.includes(matchedRegion) ? 6 : 0);
-              const bScore =
-                (primaryTopic && bHay.includes(primaryTopic) ? 10 : 0) +
-                (matchedRegion && bHay.includes(matchedRegion) ? 6 : 0);
-              return bScore - aScore;
-            })
-          : batch;
-
-      let addedThisRound = 0;
-      for (const item of sortedBatch) {
-        if (!item?.id) continue;
-        const tKey = cleanWatchTitleKey(item.title);
-        if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
-        seenIds.add(item.id);
-        if (tKey) seenTitles.add(tKey);
-        accumulated.push(item);
-        addedThisRound++;
-        if (accumulated.length >= neededCount) break;
-      }
-
-      if (addedThisRound === 0) break;
-    }
-  }
-
-  const startIdx = (safePage - 1) * safePerPage;
-  return accumulated.slice(startIdx, startIdx + safePerPage);
+  return (await getSimilarIndianVideos(
+    clickedTitle,
+    clickedKeywords,
+    excludeId,
+    page,
+    perPage
+  )) as UnifiedVideo[];
 }

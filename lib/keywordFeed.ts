@@ -1,8 +1,4 @@
 import manualVideos from '../data/manual-videos.json';
-import {
-  fetchAllSixEpornerTags,
-  searchInsideSixEpornerTags,
-} from './epornerTagSource';
 
 export interface UnifiedVideo {
   id: string;
@@ -33,6 +29,15 @@ export function getHourlySeed(): number {
   return Math.floor(Date.now() / 3600000);
 }
 
+function isValidThumbUrl(src: string): boolean {
+  const lower = (src || '').toLowerCase().trim();
+  if (!lower.startsWith('http')) return false;
+  if (lower.includes('no-thumb') || lower.includes('placeholder') || lower.includes('deleted')) {
+    return false;
+  }
+  return true;
+}
+
 export function getPinnedVideos(categorySlug?: string): UnifiedVideo[] {
   const list = (Array.isArray(manualVideos) ? manualVideos : []) as ManualVideoEntry[];
   return list
@@ -57,38 +62,142 @@ export function getPinnedVideos(categorySlug?: string): UnifiedVideo[] {
     }));
 }
 
-/**
- * Searches strictly within your 6 specified Eporner tag pages.
- */
+function normalizeEpornerVideos(list: unknown[], fallbackQuery: string): UnifiedVideo[] {
+  if (!Array.isArray(list)) return [];
+  const out: UnifiedVideo[] = [];
+  for (const raw of list) {
+    const v = raw as Record<string, unknown>;
+    const id = String(v?.id || '').trim();
+    const title = String(v?.title || '').trim();
+    const thumbObj = v?.default_thumb as { src?: string } | undefined;
+    const thumb = String(thumbObj?.src || '').trim();
+    if (!id || !title || !isValidThumbUrl(thumb)) continue;
+
+    out.push({
+      id,
+      title,
+      default_thumb: { src: thumb },
+      thumbs: Array.isArray(v?.thumbs) ? v.thumbs : undefined,
+      length_min: v?.length_min as string | number | undefined,
+      length_sec: v?.length_sec as string | number | undefined,
+      views: (v?.views as string | number) ?? 0,
+      keywords: typeof v?.keywords === 'string' ? v.keywords : fallbackQuery,
+      embed:
+        typeof v?.embed === 'string' && v.embed.startsWith('http')
+          ? v.embed
+          : `https://www.eporner.com/embed/${id}/`,
+      url: `/watch/${id}`,
+      rate: typeof v?.rate === 'string' ? v.rate : '4.8',
+    });
+  }
+  return out;
+}
+
+async function queryEpornerApiRaw(
+  query: string,
+  page: number,
+  order = '',
+  perPage = 30
+): Promise<{ videos: UnifiedVideo[]; totalPages: number }> {
+  const cleanQuery = query.trim() || 'all';
+  const safePage = Math.max(1, page);
+  const safePerPage = Math.min(100, Math.max(10, perPage));
+  const cleanOrder = order.trim();
+  const orderParam =
+    cleanOrder && cleanOrder !== 'default'
+      ? `&order=${encodeURIComponent(cleanOrder === 'most_viewed' ? 'most-popular' : cleanOrder)}`
+      : '';
+
+  const url = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
+    cleanQuery
+  )}&per_page=${safePerPage}&page=${safePage}${orderParam}&lq=1&thumbsize=big&format=json`;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        next: { revalidate: 900 },
+        signal: AbortSignal.timeout(4500),
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+        },
+      });
+      if (res.status === 503 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      if (!res.ok) return { videos: [], totalPages: 0 };
+      const data = await res.json();
+      const videos = normalizeEpornerVideos(data?.videos, cleanQuery);
+      const totalPages = Math.max(0, Number(data?.total_pages) || 0);
+      return { videos, totalPages };
+    } catch {
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  return { videos: [], totalPages: 0 };
+}
+
 export async function searchUnifiedVideos(
   query: string,
   page = 1,
   perPage = 30,
-  _order = ''
+  order = ''
 ): Promise<UnifiedVideo[]> {
-  return searchInsideSixEpornerTags(query, page, perPage);
+  const cleanQuery = query.trim() || 'all';
+  const safePage = Math.max(1, page);
+
+  const primary = await queryEpornerApiRaw(cleanQuery, safePage, order, perPage);
+  if (primary.videos.length > 0) {
+    return primary.videos.slice(0, perPage);
+  }
+
+  const sortOrders = ['latest', 'most-popular', 'top-weekly', 'top-monthly', 'top-rated'];
+  const altOrder = sortOrders[safePage % sortOrders.length];
+  const wrappedPage = primary.totalPages > 0 ? ((safePage - 1) % primary.totalPages) + 1 : 1;
+
+  const secondary = await queryEpornerApiRaw(cleanQuery, wrappedPage, altOrder, perPage);
+  if (secondary.videos.length > 0) {
+    return secondary.videos.slice(0, perPage);
+  }
+
+  const firstWord = cleanQuery.split(/\s+/)[0] || 'all';
+  const fallbackQuery = firstWord.toLowerCase() !== cleanQuery.toLowerCase() ? firstWord : 'all';
+  const fallback = await queryEpornerApiRaw(fallbackQuery, safePage, 'latest', perPage);
+  return fallback.videos.slice(0, perPage);
 }
 
-/**
- * Feeds Homepage ('main') and Reels ('reels') strictly from your 6 specified Eporner tag pages.
- * Automatically updates every 3 minutes as new videos are added to those Eporner tag URLs.
- */
 export async function getHourlyKeywordFeed(
   feedType: 'main' | 'reels',
   page = 1,
   limit = 30,
-  _order = ''
+  order = ''
 ): Promise<UnifiedVideo[]> {
-  const safePage = Math.max(1, page);
-  // Offset Reels slightly on page 1 or keep full fresh pool so both Home & Reels show live 6-tag content
-  const fetchLimit = Math.max(limit + 10, 40);
-  const tagVideos = await fetchAllSixEpornerTags(safePage, fetchLimit);
+  const hourSeed = getHourlySeed();
 
-  if (feedType === 'reels') {
-    return tagVideos.slice(0, limit);
-  }
+  const mainQueries = [
+    'desi mms',
+    'indian desi',
+    'desi bhabhi',
+    'pakistani',
+    'desi',
+    'hindi',
+  ];
 
-  const pinned = safePage === 1 ? getPinnedVideos() : [];
+  const reelsQueries = [
+    'indian',
+    'desi',
+    'desi mms',
+    'bhabhi',
+    'pakistani',
+    'hindi',
+  ];
+
+  const pool = feedType === 'reels' ? reelsQueries : mainQueries;
+  const activeQuery = pool[hourSeed % pool.length];
+
+  const liveResults = await searchUnifiedVideos(activeQuery, page, limit, order);
+  const pinned = page === 1 && feedType === 'main' ? getPinnedVideos() : [];
   const pinnedIds = new Set(pinned.map((p) => p.id));
-  return [...pinned, ...tagVideos.filter((v) => !pinnedIds.has(v.id))].slice(0, limit);
+
+  return [...pinned, ...liveResults.filter((v) => !pinnedIds.has(v.id))].slice(0, limit);
 }
