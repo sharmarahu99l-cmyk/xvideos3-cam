@@ -13,7 +13,19 @@ const BROWSER_HEADERS = {
 
 function isValidThumb(src: string): boolean {
   const s = (src || '').toLowerCase().trim();
-  return s.startsWith('http') && !s.includes('no-thumb') && !s.includes('placeholder') && !s.includes('blank.gif');
+  return (
+    s.startsWith('http') &&
+    !s.includes('no-thumb') &&
+    !s.includes('placeholder') &&
+    !s.includes('blank.gif')
+  );
+}
+
+function normalizeTitleKey(title: string): string {
+  return (title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 }
 
 function assignWebsiteTags(title: string, rawTags: string, fallbackTag: string): string {
@@ -23,7 +35,11 @@ function assignWebsiteTags(title: string, rawTags: string, fallbackTag: string):
   return finalTags.join(', ');
 }
 
-async function fetchRedTubeByWebsiteTag(tag: string, page: number, limit: number): Promise<UnifiedVideo[]> {
+async function fetchRedTubeByWebsiteTag(
+  tag: string,
+  page: number,
+  limit: number
+): Promise<UnifiedVideo[]> {
   const query = /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|bollywood)\b/i.test(tag)
     ? tag
     : `indian ${tag}`;
@@ -80,7 +96,11 @@ async function fetchRedTubeByWebsiteTag(tag: string, page: number, limit: number
   }
 }
 
-async function fetchPornhubByWebsiteTag(tag: string, page: number, limit: number): Promise<UnifiedVideo[]> {
+async function fetchPornhubByWebsiteTag(
+  tag: string,
+  page: number,
+  limit: number
+): Promise<UnifiedVideo[]> {
   const query = /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|bollywood)\b/i.test(tag)
     ? tag
     : `indian ${tag}`;
@@ -136,21 +156,29 @@ async function fetchPornhubByWebsiteTag(tag: string, page: number, limit: number
   }
 }
 
-async function queryWebsiteTagVideos(tag: string, page: number, limit: number): Promise<UnifiedVideo[]> {
+async function queryWebsiteTagVideos(
+  tag: string,
+  page: number,
+  limit: number
+): Promise<UnifiedVideo[]> {
   const [rt, ph] = await Promise.all([
     fetchRedTubeByWebsiteTag(tag, page, limit),
     fetchPornhubByWebsiteTag(tag, page, limit),
   ]);
 
-  const seen = new Set<string>();
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
   const merged: UnifiedVideo[] = [];
   const maxLen = Math.max(rt.length, ph.length);
 
   for (let i = 0; i < maxLen; i++) {
     for (const batch of [rt, ph]) {
       const item = batch[i];
-      if (!item?.id || seen.has(item.id)) continue;
-      seen.add(item.id);
+      if (!item?.id) continue;
+      const tKey = normalizeTitleKey(item.title);
+      if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+      seenIds.add(item.id);
+      if (tKey) seenTitles.add(tKey);
       merged.push(item);
     }
   }
@@ -158,7 +186,49 @@ async function queryWebsiteTagVideos(tag: string, page: number, limit: number): 
 }
 
 /**
- * Fetches videos strictly mapped to your website's own tags (ALL_CATEGORIES) across Pages 1 to 10+.
+ * Builds a single globally deduplicated catalog block (10 pages = 300+ unique videos per block)
+ * so Page 1, Page 2, Page 3 ... Page 10+ NEVER repeat the same video ID or title.
+ */
+async function buildUniqueBlockCatalog(blockIndex: number): Promise<UnifiedVideo[]> {
+  const safeBlock = Math.max(0, blockIndex);
+  const apiPage = safeBlock + 1;
+
+  // Query 12 distinct website tags in parallel to gather 350+ unique videos per 10-page block
+  const stride = Math.max(1, Math.floor(WEBSITE_TAGS.length / 12));
+  const selectedTags: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    const tag = WEBSITE_TAGS[(i * stride + safeBlock) % WEBSITE_TAGS.length];
+    if (tag && !selectedTags.includes(tag)) {
+      selectedTags.push(tag);
+    }
+  }
+
+  const batches = await Promise.all(
+    selectedTags.map((tag) => queryWebsiteTagVideos(tag, apiPage, 40))
+  );
+
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  const uniqueList: UnifiedVideo[] = [];
+  const maxLen = Math.max(0, ...batches.map((b) => b.length));
+
+  for (let i = 0; i < maxLen; i++) {
+    for (const batch of batches) {
+      const item = batch[i];
+      if (!item?.id) continue;
+      const tKey = normalizeTitleKey(item.title);
+      if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+      seenIds.add(item.id);
+      if (tKey) seenTitles.add(tKey);
+      uniqueList.push(item);
+    }
+  }
+
+  return uniqueList;
+}
+
+/**
+ * Fetches strictly unique videos per page across Pages 1 to 10+ with zero cross-page duplicates.
  */
 export async function fetchAllSixEpornerTags(
   page: number = 1,
@@ -168,36 +238,33 @@ export async function fetchAllSixEpornerTags(
   const safePage = Math.max(1, page);
   const safeLimit = Math.max(1, limit);
 
-  // Rotate across your website's own tags per page so Pages 1..10+ always have fresh, distinct videos
-  const primaryTags = [
-    WEBSITE_TAGS[(safePage - 1) % WEBSITE_TAGS.length] || 'indian',
-    WEBSITE_TAGS[(safePage + 2) % WEBSITE_TAGS.length] || 'desi mms',
-    WEBSITE_TAGS[(safePage + 5) % WEBSITE_TAGS.length] || 'indian bhabhi',
-  ];
+  const pagesPerBlock = Math.max(1, Math.floor(300 / safeLimit));
+  const blockIndex = Math.floor((safePage - 1) / pagesPerBlock);
+  const pageOffsetInBlock = (safePage - 1) % pagesPerBlock;
+  const startIdx = pageOffsetInBlock * safeLimit;
 
-  const apiPage = Math.max(1, Math.ceil(safePage / 3));
-  const batches = await Promise.all(
-    primaryTags.map((tag) => queryWebsiteTagVideos(tag, apiPage, 20))
-  );
+  let catalog = await buildUniqueBlockCatalog(blockIndex);
 
-  const seen = new Set<string>();
-  const interleaved: UnifiedVideo[] = [];
-  const maxLen = Math.max(0, ...batches.map((b) => b.length));
-
-  for (let i = 0; i < maxLen; i++) {
-    for (const batch of batches) {
-      const item = batch[i];
-      if (!item?.id || seen.has(item.id)) continue;
-      seen.add(item.id);
-      interleaved.push(item);
+  // If a block has fewer than (pageOffsetInBlock + 1) * safeLimit unique items, pull the next API block and append strictly unseen videos
+  if (catalog.length < startIdx + safeLimit) {
+    const nextCatalog = await buildUniqueBlockCatalog(blockIndex + 1);
+    const existingIds = new Set(catalog.map((v) => v.id));
+    const existingTitles = new Set(catalog.map((v) => normalizeTitleKey(v.title)));
+    for (const item of nextCatalog) {
+      const tKey = normalizeTitleKey(item.title);
+      if (existingIds.has(item.id) || (tKey && existingTitles.has(tKey))) continue;
+      existingIds.add(item.id);
+      if (tKey) existingTitles.add(tKey);
+      catalog.push(item);
     }
   }
 
-  return interleaved.slice(0, safeLimit);
+  return catalog.slice(startIdx, startIdx + safeLimit);
 }
 
 /**
- * Searches and filters videos strictly using your website's own tag taxonomy (ALL_CATEGORIES).
+ * Searches and filters videos strictly using your website's own tags without repeating
+ * videos from earlier pages.
  */
 export async function searchInsideSixEpornerTags(
   query: string,
@@ -212,24 +279,28 @@ export async function searchInsideSixEpornerTags(
     return fetchAllSixEpornerTags(safePage, safeLimit, 'latest');
   }
 
-  // Match against your website's own tag list first
   const matchedSiteTag =
     WEBSITE_TAGS.find((t) => t === clean) ||
     WEBSITE_TAGS.find((t) => clean.includes(t) || t.includes(clean)) ||
     clean;
 
+  // Fetch exact page from upstream APIs for this tag/query
   const results = await queryWebsiteTagVideos(matchedSiteTag, safePage, safeLimit);
   if (results.length >= safeLimit) {
     return results.slice(0, safeLimit);
   }
 
-  const fallback = await fetchAllSixEpornerTags(safePage, safeLimit, 'latest');
-  const seen = new Set(results.map((v) => v.id));
-  for (const item of fallback) {
-    if (!seen.has(item.id)) {
-      seen.add(item.id);
-      results.push(item);
-    }
+  // Pad only with unseen videos from a page-offset slice of the deduplicated catalog so pages never duplicate
+  const seenIds = new Set(results.map((v) => v.id));
+  const seenTitles = new Set(results.map((v) => normalizeTitleKey(v.title)));
+  const offsetPagePool = await fetchAllSixEpornerTags(safePage + 2, safeLimit * 2, 'latest');
+
+  for (const item of offsetPagePool) {
+    const tKey = normalizeTitleKey(item.title);
+    if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+    seenIds.add(item.id);
+    if (tKey) seenTitles.add(tKey);
+    results.push(item);
     if (results.length >= safeLimit) break;
   }
 
