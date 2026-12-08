@@ -7,7 +7,7 @@ interface HubTubePlayerProps {
 }
 
 export default function HubTubePlayer({ id, title }: HubTubePlayerProps) {
-  const embedSrc = `https://www.eporner.com/embed/${encodeURIComponent(id)}/`;
+  const embedSrc = `${id.startsWith('rt_') ? `https://embed.redtube.com/?id=${id.replace(/^rt_/, '')}&bgcolor=000000` : id.startsWith('ph_') ? `https://www.pornhub.com/embed/${id.replace(/^ph_/, '')}` : `https://www.eporner.com/embed/${id}/`}`;
 
   return (
     <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
