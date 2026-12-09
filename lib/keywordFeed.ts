@@ -93,7 +93,44 @@ function normalizeEpornerVideos(list: unknown[], fallbackQuery: string): Unified
   return out;
 }
 
-async function queryEpornerApiRaw(
+const inFlightEporner = new Map<string, Promise<{ videos: UnifiedVideo[]; totalPages: number }>>();
+const warmEpornerCache = new Map<string, { data: { videos: UnifiedVideo[]; totalPages: number }; expiresAt: number }>();
+
+async function fetchEpornerDeduped(
+  cacheKey: string,
+  fetcher: () => Promise<{ videos: UnifiedVideo[]; totalPages: number }>
+): Promise<{ videos: UnifiedVideo[]; totalPages: number }> {
+  const now = Date.now();
+  const cached = warmEpornerCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
+
+  const active = inFlightEporner.get(cacheKey);
+  if (active) {
+    return active;
+  }
+
+  const promise = fetcher()
+    .then((result) => {
+      if (result.videos.length > 0) {
+        if (warmEpornerCache.size > 400) {
+          const firstKey = warmEpornerCache.keys().next().value;
+          if (firstKey) warmEpornerCache.delete(firstKey);
+        }
+        warmEpornerCache.set(cacheKey, { data: result, expiresAt: Date.now() + 10 * 60 * 1000 });
+      }
+      return result;
+    })
+    .finally(() => {
+      inFlightEporner.delete(cacheKey);
+    });
+
+  inFlightEporner.set(cacheKey, promise);
+  return promise;
+}
+
+async function queryEpornerApiRawUncached(
   query: string,
   page: number,
   order = '',
@@ -116,7 +153,7 @@ async function queryEpornerApiRaw(
     try {
       const res = await fetch(url, {
         next: { revalidate: 900 },
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(2800),
         headers: {
           Accept: 'application/json, text/plain, */*',
         },
@@ -135,6 +172,17 @@ async function queryEpornerApiRaw(
     }
   }
   return { videos: [], totalPages: 0 };
+}
+
+
+async function queryEpornerApiRaw(
+  query: string,
+  page: number,
+  order = '',
+  perPage = 30
+): Promise<{ videos: UnifiedVideo[]; totalPages: number }> {
+  const key = `${query.trim().toLowerCase()}|${page}|${order.trim()}|${perPage}`;
+  return fetchEpornerDeduped(key, () => queryEpornerApiRawUncached(query, page, order, perPage));
 }
 
 export async function searchUnifiedVideos(

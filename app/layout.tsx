@@ -70,6 +70,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://www.eporner.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://www.eporner.com" />
+        <link rel="preconnect" href="https://static-ca-cdn.eporner.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://static-ca-cdn.eporner.com" />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KPZW7SHJ"></script>
         <script
           dangerouslySetInnerHTML={{

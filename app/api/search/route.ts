@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json(videos, {
     headers: {
-      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400',
     },
   });
 }

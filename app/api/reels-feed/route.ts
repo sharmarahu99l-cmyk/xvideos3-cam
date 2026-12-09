@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(out, {
       headers: {
-        'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400',
       },
     });
   }
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
     });
 
     if (!res.ok) {
-      return NextResponse.json([], { headers: { 'Cache-Control': 'public, s-maxage=300' } });
+      return NextResponse.json([], { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' } });
     }
 
     const data = await res.json();
@@ -87,10 +87,10 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(out, {
       headers: {
-        'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400',
       },
     });
   } catch {
-    return NextResponse.json([], { headers: { 'Cache-Control': 'public, s-maxage=300' } });
+    return NextResponse.json([], { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' } });
   }
 }
