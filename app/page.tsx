@@ -185,6 +185,7 @@ export default async function HomePage({
 
         {/* 2. Today's Indian & Desi Selection */}
         <section aria-label="Today's Selection" className="mt-8">
+
           {!activeQuery && page === 1 && uniqueGroupedSections.length > 0 && (
             <div className="mb-5">
               <CategoryDirectory preExisting={[]} groupedSections={uniqueGroupedSections} />

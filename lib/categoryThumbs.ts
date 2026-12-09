@@ -15,82 +15,58 @@ export interface CatalogSection {
   items: CatalogCategoryItem[];
 }
 
-export const FULL_DIRECTORY_CATEGORIES: string[] = [
-  '1080p HD',
-  '4K Porn',
-  '60 FPS',
-  'Amateur',
-  'Anal',
-  'Asian',
-  'ASMR',
-  'Babe',
-  'BBW',
-  'BDSM',
-  'Big Ass',
-  'Big Tits',
-  'Bisexual',
-  'Blonde',
-  'Blowjob',
-  'Bondage',
-  'Brunette',
-  'Bukkake',
-  'College',
-  'Compilation',
-  'Cosplay',
-  'Couple',
-  'Creampie',
-  'Cumshot',
-  'Doctor',
-  'Double Penetration',
-  'Ebony',
-  'Fetish',
-  'Fisting',
-  'Footjob',
-  'For Women',
-  'Gay',
-  'Group Sex',
-  'Handjob',
-  'Hardcore',
-  'HD Sex',
-  'Hentai',
-  'Homemade',
-  'Hotel',
-  'Housewives',
-  'Interracial',
-  'Japanese',
-  'Latina',
-  'Lesbian',
-  'Lingerie',
-  'Massage',
-  'Masturbation',
-  'Mature',
-  'MILF',
-  'Nurses',
-  'Office',
-  'Older Men',
-  'Orgy',
-  'Outdoor',
-  'Petite',
-  'Pornstar',
-  'POV',
-  'Public',
-  'Redhead',
-  'Shemale',
-  'Sleep',
-  'Small Tits',
-  'Solo',
-  'Squirt',
-  'Striptease',
-  'Students',
-  'Swinger',
-  'Teen 18+',
-  'Threesome',
-  'Toys',
-  'Underwater',
-  'Uniform',
-  'Vintage',
-  'VR Porn',
-  'Webcam',
+export const CATEGORY_DIRECTORY_SECTIONS: Array<{
+  title: string;
+  categories: string[];
+}> = [
+  {
+    title: 'Popular & Trending',
+    categories: [
+      'Amateur', 'Homemade', 'Couple', 'POV', 'Hardcore', 'Compilation',
+      'Solo', 'Public', 'Outdoor', 'Hotel', 'Housewives', 'Office',
+    ],
+  },
+  {
+    title: 'Ethnicity & Regional',
+    categories: [
+      'Asian', 'Japanese', 'Latina', 'Ebony', 'Interracial', 'Bisexual',
+      'Gay', 'Lesbian', 'Shemale',
+    ],
+  },
+  {
+    title: 'Body Type & Age (18+)',
+    categories: [
+      'Babe', 'Teen 18+', 'MILF', 'Mature', 'Older Men', 'BBW',
+      'Petite', 'Big Tits', 'Small Tits', 'Big Ass', 'Blonde', 'Brunette', 'Redhead',
+    ],
+  },
+  {
+    title: 'Acts & Oral',
+    categories: [
+      'Blowjob', 'Handjob', 'Footjob', 'Anal', 'Double Penetration', 'Fisting',
+      'Creampie', 'Cumshot', 'Squirt', 'Bukkake', 'Masturbation', 'Toys',
+    ],
+  },
+  {
+    title: 'Group & Threesome',
+    categories: [
+      'Threesome', 'Group Sex', 'Orgy', 'Swinger',
+    ],
+  },
+  {
+    title: 'Roleplay, Fetish & Special Settings',
+    categories: [
+      'Underwater', 'Cosplay', 'Uniform', 'Nurses', 'Doctor', 'Students',
+      'College', 'Massage', 'Lingerie', 'Striptease', 'BDSM', 'Bondage',
+      'Fetish', 'Sleep', 'Webcam', 'ASMR', 'For Women', 'Pornstar', 'Vintage', 'Hentai',
+    ],
+  },
+  {
+    title: 'Video Quality & Formats',
+    categories: [
+      '4K Porn', '1080p HD', '60 FPS', 'HD Sex', 'VR Porn',
+    ],
+  },
 ];
 
 function normalizeCategoryQuery(name: string): string {
@@ -100,7 +76,7 @@ function normalizeCategoryQuery(name: string): string {
   return clean.replace(/\s*18\+/g, '').trim() || 'indian desi';
 }
 
-async function fetchSampleThumbs(query: string, perPage = 8): Promise<string[]> {
+async function fetchSampleThumbs(query: string, perPage = 6): Promise<string[]> {
   try {
     const res = await fetch(
       `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(
@@ -108,7 +84,7 @@ async function fetchSampleThumbs(query: string, perPage = 8): Promise<string[]> 
       )}&per_page=${perPage}&page=1&lq=1&thumbsize=big&order=most-popular&format=json`,
       {
         next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(2600),
+        signal: AbortSignal.timeout(2500),
       }
     );
     if (!res.ok) return [];
@@ -133,12 +109,12 @@ async function resolveCategoryList(
   fallbackPool: string[]
 ): Promise<CatalogCategoryItem[]> {
   const items: CatalogCategoryItem[] = [];
-  const batchSize = 15;
+  const batchSize = 18;
 
   for (let i = 0; i < names.length; i += batchSize) {
     const slice = names.slice(i, i + batchSize);
     const batchResults = await Promise.all(
-      slice.map((name) => fetchSampleThumbs(normalizeCategoryQuery(name), 4))
+      slice.map((name) => fetchSampleThumbs(normalizeCategoryQuery(name), 3))
     );
 
     slice.forEach((name, idx) => {
@@ -176,22 +152,23 @@ export async function buildHomepageCatalog(): Promise<{
   const usedUrls = new Set<string>();
   const [desiPool, globalPool] = await Promise.all([
     fetchSampleThumbs('indian desi', 60),
-    fetchSampleThumbs('hd porn', 80),
+    fetchSampleThumbs('hd porn', 90),
   ]);
   const fallbackPool = [...desiPool, ...globalPool];
 
-  const [preExisting, allDirectoryItems] = await Promise.all([
-    resolveCategoryList(ALL_CATEGORIES, usedUrls, fallbackPool),
-    resolveCategoryList(FULL_DIRECTORY_CATEGORIES, usedUrls, fallbackPool),
-  ]);
+  const preExisting = await resolveCategoryList(ALL_CATEGORIES, usedUrls, fallbackPool);
+
+  const groupedSections: CatalogSection[] = [];
+  for (const section of CATEGORY_DIRECTORY_SECTIONS) {
+    const sectionItems = await resolveCategoryList(section.categories, usedUrls, fallbackPool);
+    groupedSections.push({
+      title: section.title,
+      items: sectionItems,
+    });
+  }
 
   return {
     preExisting,
-    groupedSections: [
-      {
-        title: 'All Categories (A–Z)',
-        items: allDirectoryItems,
-      },
-    ],
+    groupedSections,
   };
 }
