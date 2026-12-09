@@ -65,7 +65,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
-    <title>IndianSexVideo.tv - indiansexvideo.tv</title>
+    <title>IndianSexVideo.tv</title>
     <link>https://indiansexvideo.tv</link>
     <description>Latest Desi videos, MMS, and HD streams on IndianSexVideo.tv</description>
     ${itemsXml}

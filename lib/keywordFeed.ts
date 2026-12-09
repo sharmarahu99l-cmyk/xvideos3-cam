@@ -62,13 +62,35 @@ export function getPinnedVideos(categorySlug?: string): UnifiedVideo[] {
     }));
 }
 
+function sanitizeBrandTitle(raw: string): string {
+  if (!raw) return '';
+  let t = raw
+    .replace(/\s*[-|–—•]\s*hubtube(?:\s*[-|–—•]\s*indian\s*sex\s*video(?:\.tv)?)?/gi, '')
+    .replace(/\bhubtube(?:\s+inc)?\b/gi, '')
+    .replace(/(\bindian\s*sex\s*video(?:\.tv)?)(\s*[-|–—•]\s*\1)+/gi, '$1')
+    .replace(/\s*[-|–—•]\s*$/g, '')
+    .replace(/^\s*[-|–—•]\s*/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return t;
+}
+
+function sanitizeBrandText(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/\bhubtube(?:\s+inc)?\b/gi, 'IndianSexVideo.tv')
+    .replace(/(IndianSexVideo\.tv)(\s*\.\s*\1)+/gi, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function normalizeEpornerVideos(list: unknown[], fallbackQuery: string): UnifiedVideo[] {
   if (!Array.isArray(list)) return [];
   const out: UnifiedVideo[] = [];
   for (const raw of list) {
     const v = raw as Record<string, unknown>;
     const id = String(v?.id || '').trim();
-    const title = String(v?.title || '').trim();
+    const title = sanitizeBrandTitle(String(v?.title || '').trim());
     const thumbObj = v?.default_thumb as { src?: string } | undefined;
     const thumb = String(thumbObj?.src || '').trim();
     if (!id || !title || !isValidThumbUrl(thumb)) continue;
@@ -81,7 +103,7 @@ function normalizeEpornerVideos(list: unknown[], fallbackQuery: string): Unified
       length_min: v?.length_min as string | number | undefined,
       length_sec: v?.length_sec as string | number | undefined,
       views: (v?.views as string | number) ?? 0,
-      keywords: typeof v?.keywords === 'string' ? v.keywords : fallbackQuery,
+      keywords: typeof v?.keywords === 'string' ? sanitizeBrandText(v.keywords) : fallbackQuery,
       embed:
         typeof v?.embed === 'string' && v.embed.startsWith('http')
           ? v.embed

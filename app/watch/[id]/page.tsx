@@ -45,7 +45,12 @@ async function fetchEpornerVideo(id: string): Promise<EpornerVideo | null> {
 }
 
 function buildWatchSeo(video: EpornerVideo | null, id: string) {
-  const rawTitle = (video?.title || '').trim();
+  const rawTitle = (video?.title || '')
+    .replace(/\s*[-|–—•]\s*hubtube(?:\s*[-|–—•]\s*indian\s*sex\s*video(?:\.tv)?)?/gi, '')
+    .replace(/\bhubtube(?:\s+inc)?\b/gi, '')
+    .replace(/(\bindian\s*sex\s*video(?:\.tv)?)(\s*[-|–—•]\s*\1)+/gi, '$1')
+    .replace(/\s*[-|–—•]\s*$/g, '')
+    .trim();
   const cleaned = rawTitle
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .replace(/@\w+/g, '')
@@ -67,7 +72,7 @@ function buildWatchSeo(video: EpornerVideo | null, id: string) {
 
   const shouldIndex = !isGenericOrEmpty && !isSpam;
   const cleanTitle = (shouldIndex ? cleaned : `Video ${id}`).slice(0, 70);
-  const pageTitle = `${cleanTitle} | IndianSexVideo.tv`;
+  const pageTitle = /indian\s*sex\s*video/i.test(cleanTitle) ? cleanTitle : `${cleanTitle} | IndianSexVideo.tv`;
 
   const rawDetails = (video?.description || video?.keywords || '')
     .replace(/@\w+/g, '')

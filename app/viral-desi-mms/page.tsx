@@ -56,7 +56,7 @@ export default async function ViralDesiMmsPage({
     url: `https://indiansexvideo.tv/viral-desi-mms${page > 1 ? `?page=${page}` : ''}`,
     isPartOf: {
       '@type': 'WebSite',
-      name: 'IndianSexVideo.tv - IndianSexVideo.tv',
+      name: 'IndianSexVideo.tv',
       url: 'https://indiansexvideo.tv/',
     },
     mainEntity: {

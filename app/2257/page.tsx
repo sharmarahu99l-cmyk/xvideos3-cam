@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: '18 U.S.C. § 2257 Compliance Statement | IndianSexVideo.tv - indiansexvideo.tv',
+  title: '18 U.S.C. § 2257 Compliance Statement | IndianSexVideo.tv',
   description: '18 U.S.C. 2257 Record-Keeping Requirements Compliance Statement for indiansexvideo.tv.',
   alternates: { canonical: '/2257' },
 };

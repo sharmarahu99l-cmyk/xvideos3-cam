@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | IndianSexVideo.tv - indiansexvideo.tv',
+  title: 'Privacy Policy | IndianSexVideo.tv',
   description: 'Privacy Policy and Cookie Disclosure for IndianSexVideo.tv (indiansexvideo.tv).',
   alternates: { canonical: '/privacy' },
 };

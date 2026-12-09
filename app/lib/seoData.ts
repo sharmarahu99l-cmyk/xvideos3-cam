@@ -137,7 +137,7 @@ export function formatCategorySeo(rawLabel: string) {
   return {
     label: cleanLabel,
     titleHeading,
-    metaTitle: `${titleHeading} - IndianSexVideo.tv`,
+    metaTitle: `${titleHeading}`,
     metaDescription: `${lowerPhrase} Indiansexvideo.tv . IndianSexVideo.tv is the #1 resource for high quality desi porn.`,
   };
 }
@@ -149,7 +149,7 @@ export function buildPornstarSeoCopy(name: string, page: number = 1) {
 
   return {
     displayName: cleanName,
-    metaTitle: `${cleanName} Videos - IndianSexVideo.tv${pageSuffix}`,
+    metaTitle: `${cleanName} Videos${pageSuffix}`,
     metaDescription: `${lowerName} videos Indiansexvideo.tv . IndianSexVideo.tv is the #1 resource for high quality desi porn.`,
     articleParagraphs: [
       `Watch ${cleanName} HD videos on IndianSexVideo.tv (indiansexvideo.tv), featuring full-length scenes and trending Desi releases.`,

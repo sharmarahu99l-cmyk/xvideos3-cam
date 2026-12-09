@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | IndianSexVideo.tv - indiansexvideo.tv',
+  title: 'Terms of Service | IndianSexVideo.tv',
   description: 'Terms of Service and User Agreement for IndianSexVideo.tv (indiansexvideo.tv).',
   alternates: { canonical: '/terms' },
 };

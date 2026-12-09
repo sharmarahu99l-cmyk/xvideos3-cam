@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'DMCA & Content Removal Policy | IndianSexVideo.tv - indiansexvideo.tv',
+  title: 'DMCA & Content Removal Policy | IndianSexVideo.tv',
   description: 'DMCA Copyright Takedown and Non-Consensual Content Removal Policy for indiansexvideo.tv.',
   alternates: { canonical: '/dmca' },
 };
