@@ -1,3 +1,4 @@
+import { fetchLearnedSearchVideos } from '../app/lib/clickLearning';
 import {
   searchUnifiedVideos,
   getPinnedVideos,
@@ -131,30 +132,68 @@ export async function getIntelligentSearchResults(
   if (!clean) return getMainPageTargetFeed(page, perPage);
 
   const safePage = Math.max(1, page);
-  const hasDesiToken = /\b(indian|desi|hindi|telugu|tamil|bengali|mallu|punjabi|pakistani)\b/i.test(clean);
-  const secondaryQuery = hasDesiToken ? clean.split(/\s+/)[0] || 'indian desi' : `indian ${clean}`;
+  const lowerClean = clean.toLowerCase();
+  const queryTokens = lowerClean
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
 
-  const [primaryBatch, secondaryBatch] = await Promise.all([
-    searchUnifiedVideos(clean, safePage, 25, ''),
-    secondaryQuery.toLowerCase() !== clean.toLowerCase()
-      ? searchUnifiedVideos(secondaryQuery, 1, 15, '')
-      : Promise.resolve([]),
+  const [learnedHits, primaryBatch, topBatch] = await Promise.all([
+    safePage === 1 ? fetchLearnedSearchVideos(clean, 8) : Promise.resolve([]),
+    searchUnifiedVideos(clean, safePage, 36, ''),
+    safePage === 1 ? searchUnifiedVideos(clean, 1, 20, 'top-weekly') : Promise.resolve([]),
   ]);
 
   const seenIds = new Set<string>();
-  const combined: UnifiedVideo[] = [];
-  for (const item of [...primaryBatch, ...secondaryBatch]) {
+  const combined: Array<{ video: UnifiedVideo; relevance: number }> = [];
+
+  const scoreExactMatch = (video: UnifiedVideo, learnedBoost: number): number => {
+    const title = (video.title || '').toLowerCase();
+    const keywords = (video.keywords || '').toLowerCase();
+    const haystack = `${title} ${keywords}`;
+    let score = learnedBoost;
+
+    if (title.includes(lowerClean)) score += 60;
+    else if (haystack.includes(lowerClean)) score += 35;
+
+    let matchedTokens = 0;
+    for (const tok of queryTokens) {
+      if (title.includes(tok)) {
+        score += 18;
+        matchedTokens++;
+      } else if (keywords.includes(tok)) {
+        score += 10;
+        matchedTokens++;
+      }
+    }
+
+    if (queryTokens.length > 0 && matchedTokens === queryTokens.length) {
+      score += 30;
+    }
+
+    return score;
+  };
+
+  for (const item of learnedHits) {
     if (!item?.id || seenIds.has(item.id)) continue;
     seenIds.add(item.id);
-    combined.push(item);
+    const v = item as unknown as UnifiedVideo;
+    combined.push({ video: v, relevance: scoreExactMatch(v, 100) });
   }
 
-  const rankTerms = [clean.toLowerCase(), ...extractIntentKeywords(clean)];
-  combined.sort(
-    (a, b) => scoreVideoRelevance(b, rankTerms) - scoreVideoRelevance(a, rankTerms)
-  );
+  for (const item of [...primaryBatch, ...topBatch]) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push({ video: item, relevance: scoreExactMatch(item, 0) });
+  }
 
-  return combined.slice(0, perPage);
+  combined.sort((a, b) => b.relevance - a.relevance);
+
+  // Prefer videos that actually contain the user's searched words; only fall back if fewer than 6 exist
+  const strictlyMatched = combined.filter((entry) => entry.relevance > 0);
+  const finalPool = strictlyMatched.length >= 6 ? strictlyMatched : combined;
+
+  return finalPool.slice(0, perPage).map((entry) => entry.video);
 }
 
 export async function getRelevantWatchVideos(

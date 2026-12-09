@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import {
   INTENT_STORAGE_KEY,
   RECENT_SEARCHES_KEY,
@@ -40,6 +40,7 @@ export default function IntelligentSearchBar({
   initialQuery?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const urlQuery = searchParams?.get('q') || initialQuery || '';
 
@@ -47,12 +48,20 @@ export default function IntelligentSearchBar({
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [open, setOpen] = useState<boolean>(false);
   const [activeIdx, setActiveIdx] = useState<number>(-1);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setQuery(urlQuery);
-  }, [urlQuery]);
+    setIsSearching(false);
+  }, [urlQuery, pathname]);
+
+  useEffect(() => {
+    if (!isSearching) return;
+    const safetyTimer = setTimeout(() => setIsSearching(false), 8000);
+    return () => clearTimeout(safetyTimer);
+  }, [isSearching]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -145,10 +154,14 @@ export default function IntelligentSearchBar({
     const clean = targetTerm.trim();
     setOpen(false);
     if (!clean) {
+      setIsSearching(false);
       router.push('/');
       return;
     }
     setQuery(clean);
+    if (clean.toLowerCase() !== urlQuery.trim().toLowerCase() || pathname !== '/') {
+      setIsSearching(true);
+    }
     const extracted = extractClientKeywords(clean);
     saveUserIntent([clean.toLowerCase(), ...extracted], clean);
     router.push(`/?q=${encodeURIComponent(clean)}`);
@@ -172,7 +185,7 @@ export default function IntelligentSearchBar({
   };
 
   return (
-    <div ref={wrapRef} className="relative flex-1 min-w-[220px] max-w-xl">
+    <div ref={wrapRef} className="relative flex-1 min-w-[200px] max-w-xl">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -196,7 +209,7 @@ export default function IntelligentSearchBar({
             aria-label="Search videos"
             className="w-full bg-[#1a1a1a] text-white text-sm pl-4 pr-8 py-2 rounded-full border border-gray-700 focus:border-[#FF9900] focus:outline-none"
           />
-          {query && (
+          {query && !isSearching && (
             <button
               type="button"
               onClick={() => {
@@ -213,13 +226,28 @@ export default function IntelligentSearchBar({
         </div>
         <button
           type="submit"
-          className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 transition cursor-pointer"
+          disabled={isSearching}
+          className="bg-[#FF9900] hover:bg-[#ffaa33] disabled:opacity-90 text-black font-black text-xs sm:text-sm px-4 py-2 rounded-full shrink-0 transition cursor-pointer flex items-center gap-1.5"
         >
-          Search
+          {isSearching ? (
+            <>
+              <span className="inline-block w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+              <span>Searching...</span>
+            </>
+          ) : (
+            <span>Search</span>
+          )}
         </button>
       </form>
 
-      {open && suggestions.length > 0 && (
+      {isSearching && (
+        <div className="fixed top-[62px] left-1/2 -translate-x-1/2 z-[10000] bg-[#161616] border border-[#FF9900] text-[#FF9900] px-4 py-1.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-black pointer-events-none">
+          <span className="inline-block w-3.5 h-3.5 border-2 border-[#FF9900] border-t-transparent rounded-full animate-spin" />
+          <span>Searching for &ldquo;{query}&rdquo;...</span>
+        </div>
+      )}
+
+      {open && !isSearching && suggestions.length > 0 && (
         <div className="absolute left-0 right-0 mt-1.5 bg-[#141414] border border-gray-700 rounded-2xl shadow-2xl z-[9999] max-h-80 overflow-y-auto">
           {suggestions.map((item, idx) => {
             const badge = BADGE_STYLE[item.type] || BADGE_STYLE.video;

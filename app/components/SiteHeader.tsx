@@ -36,22 +36,8 @@ export default function SiteHeader({
         <nav className="flex items-center gap-2 shrink-0">
           <Link
             prefetch={false}
-            href="/viral-desi-mms"
-            className="bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-[#FF9900] border border-[#FF9900]/40 font-black text-xs px-3 py-2 rounded-full transition"
-          >
-            🔥 Viral Desi MMS
-          </Link>
-          <Link
-            prefetch={false}
-            href="/categories"
-            className="hidden md:inline-flex bg-[#1e1e1e] hover:bg-[#FF9900] hover:text-black text-gray-200 border border-gray-700 font-bold text-xs px-3 py-2 rounded-full transition"
-          >
-            Categories
-          </Link>
-          <Link
-            prefetch={false}
             href="/reels"
-            className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3 py-2 rounded-full transition"
+            className="bg-[#FF9900] hover:bg-[#ffaa33] text-black font-black text-xs px-3.5 py-2 rounded-full transition"
           >
             ▶ REELS
           </Link>
