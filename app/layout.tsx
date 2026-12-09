@@ -69,6 +69,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KPZW7SHJ"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());`,
+          }}
+        />
         <link rel="preconnect" href="https://static-ca-cdn.eporner.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://static-ca-cdn.eporner.com" />
         <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA" />
