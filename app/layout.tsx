@@ -1,3 +1,4 @@
+import ClickLearningTracker from './components/ClickLearningTracker';
 import InstantProgressBar from './components/InstantProgressBar';
 import DeferredAdScripts from './DeferredAdScripts';
 import ExoGlobalAds from './ExoGlobalAds';
@@ -86,6 +87,7 @@ export default function RootLayout({
       </head>
       <body className="bg-[#0a0a0a] text-[#ddd]">
         <InstantProgressBar />
+        <ClickLearningTracker />
         <UserIntentTracker />
         <script
           type="application/ld+json"

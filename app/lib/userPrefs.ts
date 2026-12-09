@@ -1,3 +1,4 @@
+import { recordCoWatchPair } from './clickLearning';
 import { saveCloudWatchHistory } from './authHistory';
 
 export interface StoredVideo {
@@ -70,6 +71,21 @@ export function getTopPreferences(limit: number = 5): string[] {
 
 export function recordWatchedVideo(video: StoredVideo) {
   if (!video?.id) return;
+  if (typeof window !== 'undefined') {
+    try {
+      const prevId = sessionStorage.getItem('isv_last_watched_id') || '';
+      if (prevId && prevId !== video.id) {
+        void recordCoWatchPair(prevId, {
+          id: video.id,
+          title: video.title,
+          thumb: video.default_thumb?.src || '',
+          keywords: video.keywords || '',
+          length_min: video.length_min ? String(video.length_min) : '',
+        });
+      }
+      sessionStorage.setItem('isv_last_watched_id', video.id);
+    } catch {}
+  }
   saveCloudWatchHistory(video);
   if (typeof window === 'undefined') return;
   try {

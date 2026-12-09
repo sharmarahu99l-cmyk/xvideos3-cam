@@ -1,3 +1,4 @@
+import { fetchLearnedSearchVideos, fetchLearnedCoWatchVideos } from '../app/lib/clickLearning';
 import { searchUnifiedVideos } from './keywordFeed';
 import { HOMEPAGE_CATEGORIES, NARROW_SEARCH_TERMS } from '../app/lib/seoData';
 
@@ -173,8 +174,19 @@ export async function searchSmartIndianVideos(
   const seenTitles = new Set<string>();
   const collected: FeedVideo[] = [];
   const targetTotal = page * perPage;
-
   const refTokens = new Set(extractMeaningfulWords(clean));
+
+  if (page === 1) {
+    const learnedHits = await fetchLearnedSearchVideos(clean, Math.min(8, perPage));
+    for (const item of learnedHits) {
+      if (!item?.id) continue;
+      const tKey = normalizeTitleKey(item.title);
+      if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+      seenIds.add(item.id);
+      if (tKey) seenTitles.add(tKey);
+      collected.push(item as FeedVideo);
+    }
+  }
 
   for (let idx = 0; idx < waterfall.length && collected.length < targetTotal; idx++) {
     const term = waterfall[idx];
@@ -296,6 +308,18 @@ export async function getSimilarIndianVideos(
   const seenIds = new Set<string>(excludeId ? [excludeId] : []);
   const seenTitles = new Set<string>(videoTitle ? [normalizeTitleKey(videoTitle)] : []);
   const collected: FeedVideo[] = [];
+
+  if (safePage === 1 && excludeId) {
+    const learnedCoWatch = await fetchLearnedCoWatchVideos(excludeId, Math.min(8, safePerPage));
+    for (const item of learnedCoWatch) {
+      if (!item?.id) continue;
+      const tKey = normalizeTitleKey(item.title);
+      if (seenIds.has(item.id) || (tKey && seenTitles.has(tKey))) continue;
+      seenIds.add(item.id);
+      if (tKey) seenTitles.add(tKey);
+      collected.push(item as FeedVideo);
+    }
+  }
 
   for (let qIdx = 0; qIdx < uniqueQueries.length && collected.length < neededTotal; qIdx++) {
     const term = uniqueQueries[qIdx];
