@@ -162,12 +162,6 @@ export default async function HomePage({
                 </Link>
               ))}
             </div>
-
-            {uniqueGroupedSections.length > 0 && (
-              <div className="mt-4 bg-[#111] border border-gray-800 rounded-2xl p-3.5">
-                <CategoryDirectory preExisting={[]} groupedSections={uniqueGroupedSections} />
-              </div>
-            )}
           </section>
         )}
 
@@ -191,6 +185,12 @@ export default async function HomePage({
 
         {/* 2. Today's Indian & Desi Selection */}
         <section aria-label="Today's Selection" className="mt-8">
+          {!activeQuery && page === 1 && uniqueGroupedSections.length > 0 && (
+            <div className="mb-5">
+              <CategoryDirectory preExisting={[]} groupedSections={uniqueGroupedSections} />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-lg sm:text-2xl font-black text-[#FF9900]">
               {activeQuery
