@@ -1,5 +1,4 @@
-import { fastApiFetch } from "../../lib/fastFetch";
-import { buildCategorySeoPackage } from "../../lib/categorySeo";
+import { buildCategorySeoPackage } from '../../lib/categorySeo';
 import ExoNativeAd from '../../components/ExoNativeAd';
 import AdaptiveNarrowSearch from '../../components/AdaptiveNarrowSearch';
 import SiteFooter from '../../components/SiteFooter';
@@ -7,16 +6,14 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import VideoCard from '../../VideoCard';
-import { searchUnifiedVideos } from '../../../lib/keywordFeed';
+import { getPinnedVideos, searchUnifiedVideos } from '../../../lib/keywordFeed';
 import {
-  HOMEPAGE_CATEGORIES,
   NARROW_SEARCH_TERMS,
   formatCategorySeo,
   fromCategorySlug,
-  toCategorySlug,
 } from '../../lib/seoData';
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 const BLOCKED_CATEGORY_SLUGS = new Set([
   'of', 'under', 'full', 'video', 'videos', 'archive', 'the', 'and', 'for',
@@ -28,6 +25,14 @@ function isInvalidCategoryRequest(slug: string, page: number): boolean {
   return s.length < 2 || BLOCKED_CATEGORY_SLUGS.has(s) || page > 15 || !/^[a-z0-9-]+$/.test(s);
 }
 
+function resolveCategoryQuery(slug: string): { label: string; queryTerm: string } {
+  const label = fromCategorySlug(slug);
+  const queryTerm =
+    label === '18+' || label.toLowerCase() === 'indian teens'
+      ? 'indian teen'
+      : label.replace(/\s*18\+/g, '').trim() || 'indian desi';
+  return { label, queryTerm };
+}
 
 export async function generateMetadata({
   params,
@@ -35,24 +40,20 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ page?: string }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
   const sp = searchParams ? await searchParams : {};
-  const pageNum = Math.max(1, Number(sp?.page || "1") || 1);
-  let sampleVideos: Array<{ title?: string; keywords?: string; length_min?: string }> = [];
-  try {
-    const q = decodeURIComponent(slug).replace(/[-_]+/g, " ").trim();
-    const res = await fetch(
-      `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(q)}&per_page=24&page=${pageNum}&thumbsize=big&order=top-weekly&format=json`,
-      { next: { revalidate: 3600 } }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      sampleVideos = Array.isArray(data?.videos) ? data.videos : [];
-    }
-  } catch {}
+  const pageNum = Math.max(1, Number(sp?.page || '1') || 1);
+  const { queryTerm } = resolveCategoryQuery(slug);
+
+  // Uses the exact same deduplicated cache key as CategoryPage below (zero extra API call)
+  const sampleVideos = isInvalidCategoryRequest(slug, pageNum)
+    ? []
+    : await searchUnifiedVideos(queryTerm, pageNum, 30, '');
+
   const seo = buildCategorySeoPackage(slug, pageNum, sampleVideos);
   const canonicalUrl = `https://indiansexvideo.tv/category/${encodeURIComponent(slug)}`;
+
   return {
     title: seo.seoTitle,
     description: seo.metaDescription,
@@ -61,13 +62,12 @@ export async function generateMetadata({
       title: seo.seoTitle,
       description: seo.metaDescription,
       url: canonicalUrl,
-      siteName: "IndianSexVideo.tv",
-      type: "website",
+      siteName: 'IndianSexVideo.tv',
+      type: 'website',
     },
     robots: seo.shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
-
 
 export default async function CategoryPage({
   params,
@@ -79,17 +79,18 @@ export default async function CategoryPage({
   const { slug } = await params;
   const sp = await searchParams;
   const page = Math.max(1, Number(sp?.page) || 1);
-  const label = fromCategorySlug(slug);
-  const seo = formatCategorySeo(label);
-  const queryTerm =
-    label === '18+' || label.toLowerCase() === 'indian teens'
-      ? 'indian teen'
-      : label.replace(/\s*18\+/g, '').trim() || 'indian';
 
   if (isInvalidCategoryRequest(slug, page)) notFound();
-  if (isInvalidCategoryRequest(slug, page)) notFound();
-  if (isInvalidCategoryRequest(slug, page)) notFound();
-  const videos = await searchUnifiedVideos(queryTerm, page, 30, '');
+
+  const { label, queryTerm } = resolveCategoryQuery(slug);
+  const seo = formatCategorySeo(label);
+
+  const liveVideos = await searchUnifiedVideos(queryTerm, page, 30, '');
+  const pinned = page === 1 ? getPinnedVideos(slug) : [];
+  const pinnedIds = new Set(pinned.map((p) => p.id));
+  const videos = [...pinned, ...liveVideos.filter((v) => !pinnedIds.has(v.id))].slice(0, 30);
+
+  const seoPkg = buildCategorySeoPackage(slug, page, videos);
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -132,37 +133,40 @@ export default async function CategoryPage({
           <h1 className="text-2xl sm:text-3xl font-black text-white">
             {seo.titleHeading}{page > 1 ? ` - Page ${page}` : ''}
           </h1>
-          {(() => {
-            const seoPkg = buildCategorySeoPackage(slug, page, videos || []);
-            return (
-              <div className="mt-2.5 space-y-3">
-                <p className="max-w-4xl text-xs sm:text-sm text-gray-300 leading-relaxed">{seoPkg.introParagraph}</p>
-                <p className="max-w-4xl text-xs text-gray-400 leading-relaxed">{seoPkg.secondaryParagraph}</p>
-                {seoPkg.relatedSlugs.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[11px] uppercase tracking-wider text-gray-500 font-bold">Related:</span>
-                    {seoPkg.relatedSlugs.map((relSlug) => (
-                      <a
-                        key={relSlug}
-                        href={`/category/${relSlug}`}
-                        className="text-xs bg-[#141414] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1 rounded-full border border-gray-800 transition capitalize"
-                      >
-                        {relSlug.replace(/-/g, " ")}
-                      </a>
-                    ))}
-                  </div>
-                )}
+          <div className="mt-2.5 space-y-3">
+            <p className="max-w-4xl text-xs sm:text-sm text-gray-300 leading-relaxed">{seoPkg.introParagraph}</p>
+            <p className="max-w-4xl text-xs text-gray-400 leading-relaxed">{seoPkg.secondaryParagraph}</p>
+            {seoPkg.relatedSlugs.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-500 font-bold">Related:</span>
+                {seoPkg.relatedSlugs.map((relSlug) => (
+                  <a
+                    key={relSlug}
+                    href={`/category/${relSlug}`}
+                    className="text-xs bg-[#141414] hover:bg-[#FF9900] hover:text-black text-gray-300 px-3 py-1 rounded-full border border-gray-800 transition capitalize"
+                  >
+                    {relSlug.replace(/-/g, ' ')}
+                  </a>
+                ))}
               </div>
-            );
-          })()}
-      <ExoNativeAd position="infeed" />
+            )}
+          </div>
+          <ExoNativeAd position="infeed" />
           <p className="mt-1.5 text-sm text-gray-300">
             {seo.metaDescription}
           </p>
         </div>
-<div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-7">
+
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-7">
           {videos.map((video) => (
-            <Link prefetch={false} key={video.id} href={`/watch/${video.id}`} data-video-title={video.title || ''} data-video-keywords={video.keywords || ''} className="block">
+            <Link
+              prefetch={false}
+              key={video.id}
+              href={`/watch/${video.id}`}
+              data-video-title={video.title || ''}
+              data-video-keywords={video.keywords || ''}
+              className="block"
+            >
               <VideoCard video={video as never} />
             </Link>
           ))}
@@ -170,7 +174,8 @@ export default async function CategoryPage({
 
         <div className="mt-10 flex justify-center items-center gap-3">
           {page > 1 && (
-            <Link prefetch={true}
+            <Link
+              prefetch={false}
               href={page === 2 ? `/category/${slug}` : `/category/${slug}?page=${page - 1}`}
               className="active:scale-95 px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
             >
@@ -180,15 +185,17 @@ export default async function CategoryPage({
           <span className="px-4 py-2 bg-[#161616] rounded-full text-sm font-bold text-[#FF9900]">
             Page {page}
           </span>
-          <Link prefetch={true}
+          <Link
+            prefetch={false}
             href={`/category/${slug}?page=${page + 1}`}
             className="active:scale-95 px-6 py-3 bg-[#222] hover:bg-[#FF9900] hover:text-black rounded-full font-bold transition"
           >
             Next →
           </Link>
         </div>
+
         <ExoNativeAd position="mid" />
-      <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} contextSeed={slug} />
+        <AdaptiveNarrowSearch defaultTerms={NARROW_SEARCH_TERMS} page={page} contextSeed={slug} />
         <SiteFooter />
       </main>
     </div>

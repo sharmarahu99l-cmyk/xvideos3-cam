@@ -64,7 +64,7 @@ export function getPinnedVideos(categorySlug?: string): UnifiedVideo[] {
 
 function sanitizeBrandTitle(raw: string): string {
   if (!raw) return '';
-  let t = raw
+  return raw
     .replace(/\s*[-|–—•]\s*hubtube(?:\s*[-|–—•]\s*indian\s*sex\s*video(?:\.tv)?)?/gi, '')
     .replace(/\bhubtube(?:\s+inc)?\b/gi, '')
     .replace(/(\bindian\s*sex\s*video(?:\.tv)?)(\s*[-|–—•]\s*\1)+/gi, '$1')
@@ -72,7 +72,6 @@ function sanitizeBrandTitle(raw: string): string {
     .replace(/^\s*[-|–—•]\s*/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
-  return t;
 }
 
 function sanitizeBrandText(raw: string): string {
@@ -136,11 +135,11 @@ async function fetchEpornerDeduped(
   const promise = fetcher()
     .then((result) => {
       if (result.videos.length > 0) {
-        if (warmEpornerCache.size > 400) {
+        if (warmEpornerCache.size > 600) {
           const firstKey = warmEpornerCache.keys().next().value;
           if (firstKey) warmEpornerCache.delete(firstKey);
         }
-        warmEpornerCache.set(cacheKey, { data: result, expiresAt: Date.now() + 10 * 60 * 1000 });
+        warmEpornerCache.set(cacheKey, { data: result, expiresAt: Date.now() + 20 * 60 * 1000 });
       }
       return result;
     })
@@ -158,7 +157,7 @@ async function queryEpornerApiRawUncached(
   order = '',
   perPage = 30
 ): Promise<{ videos: UnifiedVideo[]; totalPages: number }> {
-  const cleanQuery = query.trim() || 'all';
+  const cleanQuery = query.trim() || 'indian desi';
   const safePage = Math.max(1, page);
   const safePerPage = Math.min(100, Math.max(10, perPage));
   const cleanOrder = order.trim();
@@ -174,14 +173,15 @@ async function queryEpornerApiRawUncached(
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, {
-        next: { revalidate: 900 },
-        signal: AbortSignal.timeout(2800),
+        next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(4800),
         headers: {
           Accept: 'application/json, text/plain, */*',
+          'User-Agent': 'Mozilla/5.0 (compatible; IndianSexVideoBot/1.0)',
         },
       });
-      if (res.status === 503 && attempt === 0) {
-        await new Promise((r) => setTimeout(r, 400));
+      if ((res.status === 503 || res.status === 429) && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 350));
         continue;
       }
       if (!res.ok) return { videos: [], totalPages: 0 };
@@ -190,12 +190,11 @@ async function queryEpornerApiRawUncached(
       const totalPages = Math.max(0, Number(data?.total_pages) || 0);
       return { videos, totalPages };
     } catch {
-      if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 200));
     }
   }
   return { videos: [], totalPages: 0 };
 }
-
 
 async function queryEpornerApiRaw(
   query: string,
@@ -207,33 +206,63 @@ async function queryEpornerApiRaw(
   return fetchEpornerDeduped(key, () => queryEpornerApiRawUncached(query, page, order, perPage));
 }
 
+function normalizeCategorySearchTerm(raw: string): string {
+  const lower = raw.trim().toLowerCase();
+  if (!lower || lower === '18+' || lower === 'indian teens') return 'indian teen';
+  if (lower === '1080p hd' || lower === 'hd sex') return 'hd porn';
+  if (lower === '4k porn') return '4k';
+  if (lower === '60 fps') return '60fps';
+  if (lower === 'vr porn') return 'vr';
+  if (lower === 'desi ai') return 'indian model';
+  return raw.replace(/\s*18\+/g, '').trim() || 'indian desi';
+}
+
 export async function searchUnifiedVideos(
   query: string,
   page = 1,
   perPage = 30,
   order = ''
 ): Promise<UnifiedVideo[]> {
-  const cleanQuery = query.trim() || 'all';
+  const cleanQuery = normalizeCategorySearchTerm(query);
   const safePage = Math.max(1, page);
 
+  // 1. Primary exact query
   const primary = await queryEpornerApiRaw(cleanQuery, safePage, order, perPage);
   if (primary.videos.length > 0) {
     return primary.videos.slice(0, perPage);
   }
 
-  const sortOrders = ['latest', 'most-popular', 'top-weekly', 'top-monthly', 'top-rated'];
-  const altOrder = sortOrders[safePage % sortOrders.length];
-  const wrappedPage = primary.totalPages > 0 ? ((safePage - 1) % primary.totalPages) + 1 : 1;
-
-  const secondary = await queryEpornerApiRaw(cleanQuery, wrappedPage, altOrder, perPage);
-  if (secondary.videos.length > 0) {
-    return secondary.videos.slice(0, perPage);
+  // 2. Wrapped page / alternate sort if user paginated beyond totalPages
+  if (primary.totalPages > 0 && safePage > primary.totalPages) {
+    const sortOrders = ['latest', 'most-popular', 'top-weekly', 'top-monthly', 'top-rated'];
+    const altOrder = sortOrders[safePage % sortOrders.length];
+    const wrappedPage = ((safePage - 1) % primary.totalPages) + 1;
+    const secondary = await queryEpornerApiRaw(cleanQuery, wrappedPage, altOrder, perPage);
+    if (secondary.videos.length > 0) {
+      return secondary.videos.slice(0, perPage);
+    }
   }
 
-  const firstWord = cleanQuery.split(/\s+/)[0] || 'all';
-  const fallbackQuery = firstWord.toLowerCase() !== cleanQuery.toLowerCase() ? firstWord : 'all';
-  const fallback = await queryEpornerApiRaw(fallbackQuery, safePage, 'latest', perPage);
-  return fallback.videos.slice(0, perPage);
+  // 3. Broaden to longest meaningful keyword token (skip pure numbers like "60" or "1080p")
+  const meaningfulToken = cleanQuery
+    .split(/\s+/)
+    .filter((w) => /[a-zA-Z]{3,}/.test(w))
+    .sort((a, b) => b.length - a.length)[0];
+
+  if (meaningfulToken && meaningfulToken.toLowerCase() !== cleanQuery.toLowerCase()) {
+    const tokenRes = await queryEpornerApiRaw(meaningfulToken, safePage, 'most-popular', perPage);
+    if (tokenRes.videos.length > 0) {
+      return tokenRes.videos.slice(0, perPage);
+    }
+  }
+
+  // 4. Guaranteed warm fallback pool so no category page ever opens empty
+  const guaranteed = await queryEpornerApiRaw('indian desi', ((safePage - 1) % 5) + 1, 'most-popular', perPage);
+  if (guaranteed.videos.length > 0) {
+    return guaranteed.videos.slice(0, perPage);
+  }
+
+  return getPinnedVideos().slice(0, perPage);
 }
 
 export async function getHourlyKeywordFeed(
